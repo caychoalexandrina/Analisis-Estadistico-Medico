@@ -1,1 +1,208 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Estadística Médica</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f6fb;
+    margin: 0;
+    padding: 25px;
+    color: #243247;
+}
+.container {
+    max-width: 750px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+h1 {
+    color: #2457a6;
+    text-align: center;
+}
+.subtitle {
+    text-align: center;
+    color: #667085;
+}
+label {
+    display: block;
+    margin-top: 18px;
+    font-weight: bold;
+}
+select, button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border-radius: 8px;
+    border: 1px solid #ccd5e0;
+    font-size: 15px;
+}
+button {
+    background: #2457a6;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 25px;
+}
+button:hover {
+    background: #173e7d;
+}
+.result {
+    margin-top: 25px;
+    padding: 20px;
+    background: #eaf2ff;
+    border-left: 5px solid #2457a6;
+    border-radius: 8px;
+    display: none;
+}
+.footer {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 12px;
+    color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🧠 Calculadora Estadística Médica</h1>
+
+<p class="subtitle">
+Herramienta educativa para orientar la selección de pruebas estadísticas en investigación médica.
+</p>
+
+<label>1. ¿Qué tipo de variable estás analizando?</label>
+<select id="variable">
+<option value="">Selecciona una opción</option>
+<option value="cuantitativa">Cuantitativa</option>
+<option value="cualitativa">Cualitativa</option>
+</select>
+
+<label>2. ¿Cuál es tu objetivo?</label>
+<select id="objetivo">
+<option value="">Selecciona una opción</option>
+<option value="comparar">Comparar grupos</option>
+<option value="asociacion">Evaluar asociación</option>
+<option value="correlacion">Evaluar correlación</option>
+<option value="describir">Describir datos</option>
+</select>
+
+<label>3. ¿Cuántos grupos tienes?</label>
+<select id="grupos">
+<option value="">Selecciona</option>
+<option value="1">Un grupo</option>
+<option value="2">Dos grupos</option>
+<option value="3">Tres o más grupos</option>
+</select>
+
+<label>4. ¿Los grupos son?</label>
+<select id="relacion">
+<option value="">Selecciona</option>
+<option value="independientes">Independientes</option>
+<option value="relacionados">Relacionados / pareados</option>
+<option value="na">No aplica</option>
+</select>
+
+<label>5. ¿Los datos cuantitativos presentan normalidad?</label>
+<select id="normalidad">
+<option value="">Selecciona</option>
+<option value="si">Sí</option>
+<option value="no">No</option>
+<option value="desconocido">No lo sé</option>
+<option value="na">No aplica</option>
+</select>
+
+<button onclick="calcular()">🔍 Obtener orientación estadística</button>
+
+<div class="result" id="resultado"></div>
+
+<div class="footer">
+Proyecto académico de análisis estadístico médico
+</div>
+
+</div>
+
+<script>
+function calcular() {
+
+let variable = document.getElementById("variable").value;
+let objetivo = document.getElementById("objetivo").value;
+let grupos = document.getElementById("grupos").value;
+let relacion = document.getElementById("relacion").value;
+let normalidad = document.getElementById("normalidad").value;
+
+let resultado = document.getElementById("resultado");
+let texto = "";
+
+if (!variable || !objetivo) {
+    texto = "⚠️ Completa el tipo de variable y el objetivo del análisis.";
+}
+
+else if (objetivo === "describir") {
+    if (variable === "cuantitativa") {
+        texto = "<h3>📊 Estadística descriptiva</h3><p>Considera media y desviación estándar si los datos presentan distribución normal. Si no, utiliza mediana y rango intercuartílico.</p>";
+    } else {
+        texto = "<h3>📊 Estadística descriptiva</h3><p>Utiliza frecuencias absolutas, porcentajes y tablas de distribución.</p>";
+    }
+}
+
+else if (objetivo === "correlacion" && variable === "cuantitativa") {
+    texto = "<h3>🔗 Correlación</h3><p><b>Pearson:</b> para variables cuantitativas con relación lineal y supuestos apropiados.</p><p><b>Spearman:</b> alternativa no paramétrica o para relaciones monotónicas.</p>";
+}
+
+else if (objetivo === "asociacion" && variable === "cualitativa") {
+    texto = "<h3>🔬 Asociación entre variables categóricas</h3><p><b>Chi-cuadrado:</b> cuando se cumplen sus supuestos.</p><p><b>Exacta de Fisher:</b> especialmente útil cuando las frecuencias esperadas son pequeñas.</p>";
+}
+
+else if (objetivo === "comparar" && variable === "cuantitativa") {
+
+    if (grupos === "2" && relacion === "independientes") {
+        texto = normalidad === "si"
+        ? "<h3>🧪 Prueba sugerida: t de Student independiente</h3><p>Compara las medias de dos grupos independientes, considerando los supuestos correspondientes.</p><p>Alternativa: U de Mann-Whitney si los supuestos no se cumplen.</p>"
+        : "<h3>🧪 Prueba sugerida: U de Mann-Whitney</h3><p>Alternativa no paramétrica para comparar dos grupos independientes.</p><p>Si los supuestos se cumplen, considera t de Student independiente.</p>";
+    }
+
+    else if (grupos === "2" && relacion === "relacionados") {
+        texto = normalidad === "si"
+        ? "<h3>🧪 Prueba sugerida: t de Student pareada</h3><p>Compara mediciones relacionadas, por ejemplo antes y después en los mismos pacientes.</p><p>Alternativa: Wilcoxon de rangos con signo.</p>"
+        : "<h3>🧪 Prueba sugerida: Wilcoxon de rangos con signo</h3><p>Alternativa no paramétrica para dos mediciones relacionadas.</p>";
+    }
+
+    else if (grupos === "3" && relacion === "independientes") {
+        texto = normalidad === "si"
+        ? "<h3>🧪 Prueba sugerida: ANOVA</h3><p>Compara medias de tres o más grupos independientes.</p><p>Alternativa: Kruskal-Wallis.</p>"
+        : "<h3>🧪 Prueba sugerida: Kruskal-Wallis</h3><p>Compara tres o más grupos independientes cuando no se cumplen los supuestos paramétricos.</p>";
+    }
+
+    else if (grupos === "3" && relacion === "relacionados") {
+        texto = normalidad === "si"
+        ? "<h3>🧪 Prueba sugerida: ANOVA de medidas repetidas</h3><p>Para tres o más mediciones relacionadas.</p><p>Alternativa: prueba de Friedman.</p>"
+        : "<h3>🧪 Prueba sugerida: Friedman</h3><p>Para comparar tres o más mediciones relacionadas.</p>";
+    }
+
+    else {
+        texto = "⚠️ Selecciona el número de grupos y la relación entre ellos.";
+    }
+}
+
+else {
+    texto = "⚠️ Esta combinación necesita una evaluación adicional. Revisa el tipo de variable y el objetivo del análisis.";
+}
+
+resultado.innerHTML = texto + "<hr><p><b>⚠️ Importante:</b> Esta herramienta brinda orientación educativa. La elección final depende del diseño del estudio, los supuestos estadísticos y la revisión de un profesional.</p>";
+resultado.style.display = "block";
+}
+</script>
+
+</body>
+</html>
+
