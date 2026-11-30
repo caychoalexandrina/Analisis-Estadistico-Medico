@@ -389,3 +389,46 @@ Proyecto desarrollado con fines académicos, aplicando herramientas de análisis
 
 ### 🧬 Del dato a la evidencia: explorando información para comprender mejor los fenómenos de salud.
 
+## 🧭 Centro de navegación del proyecto
+
+Bienvenido al proyecto **Análisis Estadístico Médico**. Este repositorio reúne herramientas, bases de datos, scripts, resultados y recursos desarrollados para el análisis estadístico aplicado a la investigación médica.
+
+### 📌 Explora el proyecto
+
+| Sección | Descripción | Acceso |
+|---|---|---|
+| 🦟 Dashboard epidemiológico | Visualización interactiva de datos epidemiológicos de dengue | [`Dashboard`](#) |
+| 🧮 Calculadora estadística | Herramienta educativa para orientar la selección de pruebas estadísticas | [Abrir calculadora](./herramientas/calculadora_estadistica.html) |
+| 📁 Bases de datos | Datos utilizados para los análisis del proyecto | [Ver datos](./datos/) |
+| 💻 Scripts estadísticos | Código desarrollado en R para procesamiento y análisis de datos | [Ver scripts](./scripts/) |
+| 📊 Gráficos | Visualizaciones y representaciones estadísticas | [Ver gráficos](./graficos/) |
+| 📈 Resultados | Resultados obtenidos a partir de los análisis | [Ver resultados](./resultados/) |
+| 📚 Documentación | Informes, guías y documentos metodológicos | [Ver documentos](./documentos/) |
+
+---
+
+### 🔬 Herramientas disponibles
+
+- 🧮 Orientación para seleccionar pruebas estadísticas.
+- 📊 Análisis y visualización de datos epidemiológicos.
+- 📈 Exploración de patrones y tendencias.
+- 🧠 Interpretación de resultados estadísticos.
+- 🩺 Aplicación de herramientas estadísticas a la investigación médica.
+
+---
+
+### 🗺️ Ruta de trabajo del proyecto
+
+**Datos → Procesamiento → Análisis estadístico → Visualización → Interpretación → Conclusiones**
+
+Este flujo representa el proceso seguido para transformar datos en información útil para la investigación y la toma de decisiones en salud.
+
+---
+
+### 🎯 Propósito
+
+Facilitar el aprendizaje y la aplicación de herramientas estadísticas en el ámbito médico, promoviendo el análisis crítico de los datos, la interpretación de resultados y el uso de evidencia científica para la toma de decisiones.
+
+---
+
+> 🧑‍⚕️ *Proyecto académico de análisis estadístico aplicado a la investigación médica.*
