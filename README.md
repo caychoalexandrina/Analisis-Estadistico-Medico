@@ -397,7 +397,7 @@ Bienvenido al proyecto **Análisis Estadístico Médico**. Este repositorio reú
 
 | Sección | Descripción | Acceso |
 |---|---|---|
-| 🦟 Dashboard epidemiológico | Visualización interactiva de datos epidemiológicos de dengue | [`Dashboard`](#) |
+| 🦟 Dashboard epidemiológico | Visualización interactiva de datos epidemiológicos de dengue | [Dashboard](./graficos/dashboard_dengue.png) |
 | 🧮 Calculadora estadística | Herramienta educativa para orientar la selección de pruebas estadísticas | [Abrir calculadora](./herramientas/calculadora_estadistica.html) |
 | 📁 Bases de datos | Datos utilizados para los análisis del proyecto | [Ver datos](./datos/) |
 | 💻 Scripts estadísticos | Código desarrollado en R para procesamiento y análisis de datos | [Ver scripts](./scripts/) |
