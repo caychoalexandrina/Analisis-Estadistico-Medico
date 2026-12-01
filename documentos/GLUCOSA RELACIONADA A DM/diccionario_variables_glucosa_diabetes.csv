@@ -1,0 +1,11 @@
+﻿Variable,Descripcion,Tipo_de_variable,Valores_o_categorias,Archivo_fuente
+id,Identificador único de cada paciente registrado en la base de datos,Numérica discreta / Identificador,Enteros positivos consecutivos,s14_glucosa_circun.csv
+edad,Edad del paciente al momento de la evaluación,Numérica continua,Años cumplidos (adultos),s14_glucosa_circun.csv
+sexo,Sexo biológico del paciente,Categórica nominal (binaria),"Femenino, Masculino",s14_glucosa_circun.csv
+circun_cintura,Medida antropométrica del perímetro abdominal del paciente,Numérica continua,Centímetros (cm),s14_glucosa_circun.csv
+imc,Índice de Masa Corporal calculado a partir del peso y la talla,Numérica continua,kg/m² (presenta 13 valores perdidos en la base original),s14_glucosa_circun.csv
+acido_urico,Concentración sérica de ácido úrico,Numérica continua,mg/dL,s14_glucosa_circun.csv
+glucosa,Nivel de glucosa en sangre (indicador clave asociado a diabetes y síndrome metabólico),Numérica continua,mg/dL (presenta 22 valores perdidos en la base original),s14_glucosa_circun.csv
+hdl,Colesterol unido a lipoproteínas de alta densidad (HDL),Numérica continua,mg/dL,s14_glucosa_circun.csv
+trigliceridos,Concentración sérica de triglicéridos,Numérica continua,mg/dL,s14_glucosa_circun.csv
+sindrom_metabolico,Diagnóstico o presencia de síndrome metabólico en el paciente,Categórica nominal (binaria),"Sí, No (presenta 8 valores perdidos en la base original)",s14_glucosa_circun.csv
