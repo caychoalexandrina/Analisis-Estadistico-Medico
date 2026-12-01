@@ -1,0 +1,9 @@
+Variable,Etiqueta / Descripción,Tipo de Variable,Escala de Medición,Valores / Unidades,Archivo Fuente
+id_paciente,Identificador único del registro clínico,Cualitativa / Identificador,Nominal,Código alfanumérico (ej. P001),s02_treat_artritis.csv / s03_treat_artritis.csv
+edad,Edad del paciente al momento de la evaluación,Cuantitativa discreta,Razón,Años cumplidos (ej. 18 - 95),s02_treat_artritis.csv / s03_treat_artritis.csv
+sexo,Sexo biológico registrado,Cualitativa dicotómica,Nominal,Femenino / Masculino,s02_treat_artritis.csv / s03_treat_artritis.csv
+grupo_etario,Categoría de edad según etapa de vida,Cualitativa politómica,Ordinal,Joven / Adulto / Adulto mayor,s02_treat_artritis.csv / s03_treat_artritis.csv
+tipo_artritis,Subtipo clínico de artritis diagnosticado,Cualitativa politómica,Nominal,Artritis reumatoide / Osteoartritis / Otros,s02_treat_artritis.csv / s03_treat_artritis.csv
+tratamiento,Esquema farmacológico o terapia asignada,Cualitativa politómica,Nominal,FAME / AINE / Corticoides / Biológicos,s02_treat_artritis.csv / s03_treat_artritis.csv
+tiempo_enfermedad,Duración desde el diagnóstico hasta el registro,Cuantitativa continua,Razón,Meses o años,s03_treat_artritis.csv
+respuesta_clinica,Evolución o grado de control de síntomas,Cualitativa politómica,Ordinal,Sin respuesta / Parcial / Remisión,s02_treat_artritis.xlsx / s03_treat_artritis.csv
