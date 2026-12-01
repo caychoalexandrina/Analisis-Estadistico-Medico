@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Correlación Médica</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    margin: 0;
+    padding: 25px;
+    color: #243247;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+h1 {
+    color: #2457a7;
+    text-align: center;
+}
+
+.subtitle {
+    text-align: center;
+    color: #64748b;
+}
+
+label {
+    font-weight: bold;
+    display: block;
+    margin-top: 15px;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 7px;
+    border: 1px solid #ccd5e0;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+textarea {
+    height: 160px;
+    font-family: monospace;
+}
+
+button {
+    background: #2457a7;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 15px;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #163f82;
+}
+
+.result {
+    background: #eef5ff;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+    display: none;
+}
+
+.metric {
+    font-size: 28px;
+    font-weight: bold;
+    color: #2457a7;
+}
+
+canvas {
+    width: 100%;
+    margin-top: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.footer {
+    text-align: center;
+    color: #94a3b8;
+    margin-top: 25px;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🩺 Calculadora de Correlación Médica</h1>
+
+<p class="subtitle">
+Herramienta de análisis estadístico para variables clínicas
+</p>
+
+<label>Variable X</label>
+<input id="nameX" value="Glucosa">
+
+<label>Variable Y</label>
+<input id="nameY" value="IMC">
+
+<label>Tipo de correlación</label>
+<select id="method">
+<option value="pearson">Pearson</option>
+<option value="spearman">Spearman</option>
+</select>
+
+<label>Datos (un valor por fila, separados por coma)</label>
+
+<textarea id="data" placeholder="Ejemplo:
+90,25
+110,28
+125,30
+100,26
+140,33
+"></textarea>
+
+<button onclick="calculate()">📊 Calcular correlación</button>
+<button onclick="clearData()" style="background:#64748b">Limpiar</button>
+
+<div class="result" id="result">
+
+<h2>Resultados</h2>
+
+<p>Coeficiente de correlación:</p>
+<div class="metric" id="r"></div>
+
+<p id="strength"></p>
+<p id="direction"></p>
+<p id="interpretation"></p>
+<p id="n"></p>
+
+<canvas id="chart" width="700" height="400"></canvas>
+
+<button onclick="copyResult()">📋 Copiar resultados</button>
+
+</div>
+
+<div class="footer">
+Proyecto de Estadística Médica | Uso educativo
+</div>
+
+</div>
+
+<script>
+
+function calculate() {
+
+    const rows = document.getElementById("data").value.trim().split("\n");
+
+    let x = [];
+    let y = [];
+
+    rows.forEach(row => {
+        const values = row.split(",");
+
+        if (values.length >= 2) {
+            const a = Number(values[0].trim());
+            const b = Number(values[1].trim());
+
+            if (!isNaN(a) && !isNaN(b)) {
+                x.push(a);
+                y.push(b);
+            }
+        }
+    });
+
+    if (x.length < 3) {
+        alert("Ingresa al menos 3 pares de datos numéricos.");
+        return;
+    }
+
+    let r;
+
+    if (document.getElementById("method").value === "pearson") {
+        r = pearson(x, y);
+    } else {
+        r = pearson(rank(x), rank(y));
+    }
+
+    const absR = Math.abs(r);
+
+    let strength;
+
+    if (absR < 0.10) strength = "Correlación muy débil o prácticamente inexistente";
+    else if (absR < 0.30) strength = "Correlación débil";
+    else if (absR < 0.50) strength = "Correlación moderada";
+    else if (absR < 0.70) strength = "Correlación considerable";
+    else strength = "Correlación fuerte";
+
+    let direction;
+
+    if (r > 0) direction = "Correlación positiva";
+    else if (r < 0) direction = "Correlación negativa";
+    else direction = "Sin correlación lineal";
+
+    const nameX = document.getElementById("nameX").value;
+    const nameY = document.getElementById("nameY").value;
+
+    let interpretation;
+
+    if (r > 0) {
+        interpretation = "A mayores valores de " + nameX +
+        ", tienden a observarse mayores valores de " + nameY + ".";
+    } else if (r < 0) {
+        interpretation = "A mayores valores de " + nameX +
+        ", tienden a observarse menores valores de " + nameY + ".";
+    } else {
+        interpretation = "No se observa una relación lineal entre ambas variables.";
+    }
+
+    document.getElementById("r").innerText = r.toFixed(4);
+    document.getElementById("strength").innerText = strength;
+    document.getElementById("direction").innerText = direction;
+    document.getElementById("interpretation").innerText = interpretation;
+    document.getElementById("n").innerText = "Número de observaciones: " + x.length;
+
+    document.getElementById("result").style.display = "block";
+
+    drawChart(x, y, nameX, nameY);
+
+}
+
+function pearson(x, y) {
+
+    const meanX = x.reduce((a,b)=>a+b,0)/x.length;
+    const meanY = y.reduce((a,b)=>a+b,0)/y.length;
+
+    let numerator = 0;
+    let sumX = 0;
+    let sumY = 0;
+
+    for (let i=0; i<x.length; i++) {
+        numerator += (x[i]-meanX)*(y[i]-meanY);
+        sumX += Math.pow(x[i]-meanX,2);
+        sumY += Math.pow(y[i]-meanY,2);
+    }
+
+    return numerator / Math.sqrt(sumX*sumY);
+}
+
+function rank(arr) {
+
+    const sorted = arr.map((v,i)=>({v,i}))
+        .sort((a,b)=>a.v-b.v);
+
+    let ranks = new Array(arr.length);
+
+    sorted.forEach((item,index)=>{
+        ranks[item.i] = index+1;
+    });
+
+    return ranks;
+}
+
+function drawChart(x, y, labelX, labelY) {
+
+    const canvas = document.getElementById("chart");
+    const ctx = canvas.getContext("2d");
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    const padding = 60;
+
+    const minX = Math.min(...x);
+    const maxX = Math.max(...x);
+    const minY = Math.min(...y);
+    const maxY = Math.max(...y);
+
+    ctx.strokeStyle = "#333";
+    ctx.beginPath();
+    ctx.moveTo(padding,padding);
+    ctx.lineTo(padding,canvas.height-padding);
+    ctx.lineTo(canvas.width-padding,canvas.height-padding);
+    ctx.stroke();
+
+    ctx.fillStyle = "#2457a7";
+
+    for(let i=0;i<x.length;i++){
+
+        const px = padding + (x[i]-minX)/(maxX-minX || 1)*
+            (canvas.width-2*padding);
+
+        const py = canvas.height-padding -
+            (y[i]-minY)/(maxY-minY || 1)*
+            (canvas.height-2*padding);
+
+        ctx.beginPath();
+        ctx.arc(px,py,5,0,Math.PI*2);
+        ctx.fill();
+    }
+
+    ctx.fillStyle = "#333";
+    ctx.font = "14px Arial";
+    ctx.fillText(labelX,canvas.width/2,canvas.height-15);
+    ctx.save();
+    ctx.translate(20,canvas.height/2);
+    ctx.rotate(-Math.PI/2);
+    ctx.fillText(labelY,0,0);
+    ctx.restore();
+
+}
+
+function copyResult() {
+
+    const text =
+    "Correlación médica\n" +
+    "Coeficiente r: " + document.getElementById("r").innerText + "\n" +
+    document.getElementById("strength").innerText + "\n" +
+    document.getElementById("direction").innerText + "\n" +
+    document.getElementById("interpretation").innerText + "\n" +
+    document.getElementById("n").innerText;
+
+    navigator.clipboard.writeText(text);
+    alert("Resultados copiados.");
+}
+
+function clearData() {
+    document.getElementById("data").value = "";
+    document.getElementById("result").style.display = "none";
+}
+
+</script>
+
+</body>
+</html>
