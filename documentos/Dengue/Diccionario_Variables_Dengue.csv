@@ -1,0 +1,11 @@
+﻿Variable,Etiqueta / Descripción,Tipo de Variable,Escala de Medición,Valores / Unidades,Archivo Fuente
+Genero,Género registrado del paciente,Cualitativa dicotómica,Nominal,Femenino / Masculino,dengue.csv
+Edad,Edad del paciente en años,Cuantitativa discreta,Razón,Años cumplidos,dengue.csv
+NS1,Resultado de la prueba NS1 para detección de antígeno del dengue,Cualitativa dicotómica,Nominal,Positivo / Negativo (según registro),dengue.csv
+IgG,Resultado de la prueba de anticuerpos IgG,Cualitativa dicotómica,Nominal,Positivo / Negativo (según registro),dengue.csv
+IgM,Resultado de la prueba de anticuerpos IgM,Cualitativa dicotómica,Nominal,Positivo / Negativo (según registro),dengue.csv
+Zona,Zona geográfica registrada para el paciente,Cualitativa politómica,Nominal,Categorías registradas en la base,dengue.csv
+Tipo_Zona,Clasificación del tipo de zona,Cualitativa dicotómica,Nominal,Desarrollada / No desarrollada (según registro),dengue.csv
+Tipo_Vivienda,Tipo de vivienda registrada,Cualitativa politómica,Nominal,Categorías registradas en la base,dengue.csv
+Distrito,Distrito registrado para el paciente,Cualitativa politómica,Nominal,Distritos/categorías registradas en la base,dengue.csv
+Resultado,Resultado o clasificación final registrada para dengue,Cualitativa dicotómica,Nominal,Dengue positivo / Dengue negativo (según registro),dengue.csv
