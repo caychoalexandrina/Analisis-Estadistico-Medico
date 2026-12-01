@@ -1,0 +1,325 @@
+---
+title: "grupo_9_pc_3_1"
+author: 
+"Muñoz Hernandez Christopher"
+"Caycho Castañeda Alexandrina"
+"Quispe Huaytalla Miha"
+"Huaricallo Gutierrez Angie"
+"Alderete Quintana Kiara"
+format: html
+editor: visual
+---
+
+# Nota importante
+
+***Como nuestra base de datos no incluía variables, usamos los datos de la semana 11 para desarrollar los ejercicios sin problemas y poder completar el trabajo, ya que el docente nos dio la autorización.***
+
+## Instalar y cargar paquetes
+
+```{r}
+install.packages("broom")
+install.packages("survival")
+install.packages("survminer")
+install.packages("ggsurvfit")
+```
+
+```{r}
+library(tidyverse)
+library(lubridate)
+library(survival)
+library(survminer)
+library(gtsummary)
+library(broom)
+library(here)
+library(rio)
+library(ggsurvfit)
+```
+
+# 1. Estudio de datos orientados al tiempo transcurrido hasta un suceso
+
+El análisis de supervivencia, también conocido como análisis de tiempo a evento, es una técnica bioestadística fundamental en estudios epidemiológicos de cohorte (prospectivos o retrospectivos) donde se realiza el seguimiento de una población susceptible hasta la aparición de un evento clínico de interés:
+
+- **Análisis de supervivencia no paramétrico mediante el método de Kaplan-Meier**
+
+- **Modelo de regresión de riesgos proporcionales (PH) de Cox**
+
+## 1.1. La censura en el estudio de datos de supervivencia
+
+Un elemento distintivo y esencial dentro de la información orientada al tiempo hasta el evento corresponde a la censura asociada a cada sujeto u observación particular. Dicha condición de censura en un participante puede manifestarse debido a tres causales principales:
+
+1.  La pérdida de contacto o seguimiento clínico.
+
+2.  La decisión voluntaria de abandonar el protocolo de investigación.
+
+3.  La no manifestación del suceso de interés una vez concluido el intervalo temporal establecido para el estudio.
+
+Todas estas situaciones constituyen casos típicos de "censura por la derecha", puesto que se materializan de manera posterior al arranque del seguimiento. Si bien existen otras modalidades de censura con menor incidencia en la práctica, estas quedarán excluidas del análisis para la presente sesión.
+
+# 2. Estimaciones de supervivencia usando el método de Kaplan-Meier
+
+## 2.1 El dataset para este ejercicio
+
+La base de datos **`cancer_pulmon`** recoge la información correspondiente a **228 pacientes**. Para el desarrollo de esta primera actividad, nos enfocaremos en las siguientes tres variables:
+
+- **`tiempo_d`**: periodo de supervivencia registrado en días.
+
+- **`estado`**: representa si el participante experimentó el evento (fallecimiento) o si se trata de un dato censurado (0 = censura, 1 = evento).
+
+- **`sexo`**: género del paciente (femenino o masculino).
+
+Cargar dataset
+
+```{r}
+data_cancer_pulmon = import(here("data", "s11_cancer_pulmon.csv"))
+```
+
+Vistazo al dataset
+
+```{r}
+data_cancer_pulmon |> 
+  select(tiempo_d, estado, sexo) |> 
+  summary()
+```
+
+## 2.2. El desenlace en el análisis de supervivencia
+
+El método de Kaplan-Meier permite estimar la probabilidad acumulada de supervivencia (o de mantenerse libre del evento) en diferentes puntos temporales del seguimiento. En el entorno de programación de **R**, para modelar este tipo de datos se emplea fundamentalmente la función `Surv()` del paquete `survival`, la cual se encarga de empaquetar la "respuesta" o desenlace del estudio.
+
+```{r}
+Surv(data_cancer_pulmon$tiempo_d, data_cancer_pulmon$estado)
+```
+
+El resultado arrojado en este bloque muestra la condición (desenlace) de cada sujeto. Por ejemplo, el primer individuo sobrevivió 306 días y presentó el evento (falleció), el segundo completó 455 días antes de registrar el suceso, y el tercer participante fue censurado al día 1,010 sin haber tenido el evento.
+
+Esta variable de respuesta se introduce en la función `survfit` para estimar la probabilidad de supervivencia (una curva) aplicando el método de Kaplan-Meier. Aquí calculamos la curva global sin incorporar ningún predictor, empleando `~ 1` en la fórmula, valor que más adelante se sustituirá por alguna covariable de interés.
+
+```{r}
+km = survfit(Surv(tiempo_d, estado) ~ 1, data = data_cancer_pulmon)
+```
+
+¿Qué hay dentro del objeto km?
+
+```{r}
+str(km)
+```
+
+## 2.3. Visualización mediante curvas de Kaplan-Meier
+
+Los datos almacenados en el objeto que reúne las estimaciones resultan mucho más intuitivos y comprensibles cuando se representan de manera gráfica a través de las curvas de Kaplan-Meier.
+
+```{r}
+survfit2(Surv(tiempo_d, estado) ~ 1, data = data_cancer_pulmon) |>  
+  ggsurvfit() +
+  labs(
+    x = "Días",
+    y = "Probabilidad de supervivencia global"
+  ) +
+  add_censor_mark()
+```
+
+La función `add_confidence_interval()` incorpora los intervalos de confianza al 95% (representados mediante un sombreado gris) correspondientes a las estimaciones de la probabilidad de supervivencia.
+
+```{r}
+survfit2(Surv(tiempo_d, estado) ~ 1, data = data_cancer_pulmon) |>  
+  ggsurvfit() +
+  labs(
+    x = "Días",
+    y = "Probabilidad de supervivencia global"
+  ) + 
+  add_censor_mark() +
+  add_confidence_interval() +
+  add_risktable()
+```
+
+### **Interpretación del gráfico de Kaplan-Meier**
+
+El gráfico de Kaplan-Meier ilustra la probabilidad acumulada de supervivencia global de los pacientes con cáncer de pulmón a lo largo del tiempo (días). La curva muestra un comportamiento escalonado: cada descenso o peldaño representa la ocurrencia de un evento (fallecimiento), lo que reduce la probabilidad acumulada.
+
+Los segmentos horizontales miden el tiempo entre eventos, mientras que las caídas verticales indican la magnitud de la reducción de la probabilidad. Las marcas de censura (trazos verticales añadidos con `add_censor_mark()`) identifican a los pacientes que no experimentaron el evento al concluir el estudio o que se retiraron antes, los cuales disminuyen el número de sujetos en riesgo en periodos posteriores sin alterar el cálculo en su punto de salida.
+
+El intervalo de confianza al 95 % (banda sombreada) refleja la incertidumbre de la estimación, la cual se amplía y pierde precisión conforme transcurre el tiempo. Finalmente, la tabla de riesgo inferior (`add_risktable()`) muestra cuántos pacientes continúan bajo observación en cada momento, permitiendo evaluar la solidez de la curva.
+
+## 2.4. Estimación de la supervivencia a un tiempo específico
+
+Dentro del análisis de supervivencia, resulta habitual formular interrogantes específicas, tales como: ¿Cuál es la probabilidad de que un paciente sobreviva tras transcurrir 1 año de seguimiento? Este cálculo se obtiene directamente a partir de la función `survfit()`, incorporando para ello el argumento `times`.
+
+```{r}
+summary(survfit(Surv(tiempo_d, estado) ~ 1, data = data_cancer_pulmon), times = 365.25)
+```
+
+### **Interpretación de la probabilidad de supervivencia anual**
+
+La tasa de supervivencia estimada a un año de seguimiento se sitúa en un 41 %. En otras palabras, el 41 % de los participantes continuaba con vida transcurridos doce meses desde el inicio de la investigación.
+
+```{r}
+survfit2(Surv(tiempo_d, estado) ~ 1, data = data_cancer_pulmon) |>
+  ggsurvfit() +
+  labs(
+    x = "Días",
+    y = "Probabilidad de supervivencia global"
+  ) + 
+  add_confidence_interval() +
+  add_risktable() +
+  add_quantile(x_value = 365.25, linewidth = .7)
+```
+
+## **2.5 Estimación de la mediana del tiempo de supervivencia**
+
+Otro parámetro clave por calcular es la mediana de supervivencia. Por lo general, los datos de tiempo hasta el evento no siguen una distribución normal, por lo que la mediana constituye una medida de tendencia central más adecuada y preferible frente a la media aritmética.
+
+```{r}
+survfit(Surv(time, status) ~ 1, data = lung)
+```
+
+### **Interpretación de la mediana de supervivencia**
+
+La mediana del tiempo de supervivencia equivale al instante en que la probabilidad de continuar libre del evento se ubica en 0,5 (50 %). Para esta base de datos, dicho valor corresponde a 310 días. En la representación gráfica de Kaplan-Meier, este punto se ubica trazando una línea horizontal desde el valor 0.5 del eje vertical hasta interceptar la curva, proyectándose hacia el eje temporal.
+
+```{r}
+survfit2(Surv(tiempo_d, estado) ~ 1, data = data_cancer_pulmon) |>
+  ggsurvfit() +
+  labs(
+    x = "Días",
+    y = "Probabilidad de supervivencia global"
+  ) + 
+  add_confidence_interval() +
+  add_risktable() +
+  add_quantile(y_value = 0.5, linewidth = .7)
+```
+
+### **Presentación de resultados y reporte**
+
+Empleando el paquete `gtsummary`, es posible estructurar una tabla resumida y con formato académico que muestre las estimaciones de la probabilidad de supervivencia alcanzadas al primer año de seguimiento.
+
+```{r}
+theme_gtsummary_language(language = "es")
+```
+
+```{r}
+survfit(Surv(tiempo_d, estado) ~ 1, data = data_cancer_pulmon) %>% 
+  tbl_survfit(
+    times = 365.25,
+    label_header = "**Supervivencia a 1 año (IC 95%)**"
+  )
+```
+
+```{r}
+survfit(Surv(tiempo_d, estado) ~ 1, data = data_cancer_pulmon) |>  
+  tbl_survfit(
+    probs = 0.5,
+    label_header = "**Supervivencia a 1 año (IC 95%)**"
+  )
+```
+
+### **Comparación de los tiempos de supervivencia entre dos grupos**
+
+El conjunto de datos `cancer_pulmon` registra información referente a pacientes de ambos sexos. Un aspecto clave en el análisis consiste en determinar si existen diferencias estadísticamente significativas en los tiempos de supervivencia entre hombres y mujeres. Para llevar a cabo este contraste, se emplea la función `survdiff()`, mediante la cual se ejecuta la prueba de log-rank para evaluar la discrepancia entre las curvas de supervivencia de ambos grupos.
+
+```{r}
+survdiff(Surv(tiempo_d, estado) ~ sexo, data = cancer_pulmon)
+```
+
+### **Interpretación de la prueba de log-rank**
+
+El valor obtenido ($p = 0{,}001$) en la prueba de log-rank confirma la presencia de diferencias estadísticamente significativas en la supervivencia global entre varones y mujeres.
+
+A continuación, la gráfica de Kaplan-Meier ilustra la comparación de las curvas de supervivencia según el sexo de los participantes, incorporando el resultado del contraste de log-rank.
+
+```{r}
+survfit2(Surv(tiempo_d, estado) ~ sexo, data = data_cancer_pulmon) |>
+  ggsurvfit() +
+  labs(
+    x = "Días",
+    y = "Supervivencia global"
+  ) + 
+  add_confidence_interval() +
+  add_risktable() +
+  add_pvalue(caption = "Log-rank {p.value}")
+```
+
+## **3. El modelo de regresión de riesgos proporcionales de Cox**
+
+Si bien la prueba de log-rank evalúa la existencia de diferencias entre curvas, carece de una estimación directa del tamaño del efecto y se limita al análisis de una única variable independiente de forma simultánea. No obstante, en la práctica investigativa resulta indispensable cuantificar la magnitud del impacto asociado a uno o múltiples factores, así como implementar ajustes multivariables. Para satisfacer esta necesidad metodológica, el modelo de regresión de Cox se consolida como el instrumento estadístico idóneo en el análisis de variables de supervivencia.
+
+Dentro del entorno de R, este modelo se implementa empleando la función `coxph()` perteneciente al paquete `survival`.
+
+## **3.1. Base de datos para el análisis de Cox**
+
+Para el desarrollo de esta sección, se utiliza un conjunto de datos compuesto por **213 pacientes** (cargado bajo la denominación `acv_data`), el cual incluye las siguientes variables principales:
+
+- **`tiempo_hosp_d`**: tiempo de hospitalización expresado en días.
+
+- **`estado`**: indicador del evento de interés (fallecimiento).
+
+- **`acv_tipo`**, además de otras covariables clínicas de interés.
+
+```{r}
+acv_data <- import(here("data", "s11_acv_data.csv"))
+```
+
+### **Selección de la variable independiente**
+
+Para este análisis, la variable correspondiente al tipo de ACV (`acv_tipo`) se establece como el predictor independiente principal de interés, permitiendo evaluar su impacto sobre el tiempo de hospitalización y el desenlace clínico de los pacientes.
+
+```{r}
+coxph(Surv(tiempo, estado == "Fallecido") ~ acv_tipo, data = acv_data)
+```
+
+## **3.2. Interpretación y reporte del modelo de Cox**
+
+Dentro de las métricas obtenidas, el valor $p$ confirma una asociación estadísticamente significativa entre el tipo de ACV y la ocurrencia del evento (fallecimiento). No obstante, el coeficiente y su respectivo intervalo de confianza al 95 %, evaluados en escala exponencial, constituyen las medidas epidemiológicas de mayor relevancia para el reporte en publicaciones científicas.
+
+En R, estas tablas de resultados con formato académico se generan mediante la función `tbl_regression()` del paquete `gtsummary`, especificando el argumento `exponentiate = TRUE` para transformar los coeficientes al término de Razón de Riesgos (*Hazard Ratio*, HR) en lugar del logaritmo del riesgo.
+
+```{r}
+coxph(Surv(tiempo, estado == "Fallecido") ~ acv_tipo, data = acv_data) %>% 
+  tbl_regression(exp = TRUE) 
+```
+
+### **Interpretación del Hazard Ratio (HR)**
+
+El *Hazard Ratio* (HR) expresa la razón entre las tasas de ocurrencia del evento en dos grupos comparados en un instante determinado, entendida como la tasa instantánea del suceso entre los sujetos que permanecen bajo riesgo:
+
+- $\text{HR} < 1$: Indica una menor tasa instantánea de ocurrencia del evento (efecto protector).
+
+- $\text{HR} > 1$: Señala una mayor tasa instantánea del evento (factor de riesgo).
+
+En los resultados presentados, un $\text{HR} = 0{,}52$ refleja que los pacientes con ACV isquémico presentan, en cualquier momento del seguimiento, una tasa de mortalidad equivalente al 52 % de la observada en aquellos con ACV hemorrágico. Es decir, el grupo con ACV isquémico muestra una reducción significativa en el riesgo instantáneo de fallecimiento en comparación con el grupo de referencia.
+
+## **3.3. Evaluación y reporte bivariable (HR crudo)**
+
+En la investigación epidemiológica resulta habitual evaluar el efecto individual de múltiples factores sobre el tiempo hasta el evento. Mediante la función `tbl_uvregression()` del paquete `gtsummary`, es posible construir modelos de Cox univariables de manera automatizada para cada covariable seleccionada, obteniendo de forma directa los *Hazard Ratios* crudos o no ajustados ($\text{HR}_c$).
+
+```{r}
+tabla_cox <- acv_data |>
+  tbl_uvregression(
+    include = c(sexo, diabetes, glasgow, p_sistolica, p_diastolica, 
+                leuco, acv_tipo, referido_desde),
+    y = Surv(tiempo, estado == "Fallecido"),
+    method = coxph,
+    exponentiate = TRUE,
+    conf.int = TRUE,
+    hide_n = TRUE,
+    add_estimate_to_reference_rows = FALSE,
+    pvalue_fun = ~ style_pvalue(.x, digits = 3),
+    estimate_fun = ~ style_number(.x, digits = 2),
+    label = list(
+      sexo ~ "Sexo",
+      diabetes ~ "Diabetes mellitus tipo 2",
+      glasgow ~ "Escala de Coma de Glasgow",
+      p_sistolica ~ "Presión arterial sistólica (mmHg)",
+      p_diastolica ~ "Presión arterial diastólica (mmHg)",
+      leuco ~ "Recuento de glóbulos blancos (10³/μL)",
+      acv_tipo ~ "Tipo de accidente cerebrovascular",
+      referido_desde ~ "Referido desde"
+    )
+  ) |>
+  bold_p(t = 0.05) |>
+  modify_header(estimate = "**HR no ajustado**", p.value = "**Valor P**")
+```
+
+Finalmente, procedemos a imprimir y visualizar la tabla de los modelos univariables, la cual consolida las razones de riesgo crudas de cada covariable analizada.
+
+```{r}
+tabla_cox
+```
