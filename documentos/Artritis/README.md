@@ -3,11 +3,11 @@ Es la inflamación o degeneración de una o más articulaciones, que causa princ
 ## Planteamiento del problema
 Las enfermedades reumáticas como la osteoartritis y artritis reumatoide constituyen la principal causa de dolor crónico óseo y discapacidad física en adultos mayores y adultos a nivel mundial [1, 2]. 
 Afectando a más de 528 millones de personas con osteoartritis y 18 millones con artritis reumatoide según la OMS.
-según el MINSA, en el Perú los registros de morbilidad nos representa como uno de los motivos de consulta externa más frecuente y de limitación funcionaL  [3]. El 40% de pacientes con artritis reumatoide no controlada desarrolla manifestaciones extra articulares o comorbilidades sistémicas graves como enfermedades cardiovasculares o pulmonar intersticial que incrementan la mortalidad [4]. Por ello resulta necesario analizar la frecuencia de casos qué grupos etarios y sociales son las más afectados y como responden a los tratamientos aplicados 
+según el MINSA, en el Perú los registros de morbilidad nos representa como uno de los motivos de consulta externa más frecuente y de limitación funcional  [3]. El 40% de pacientes con artritis reumatoide no controlada desarrolla manifestaciones extra articulares o comorbilidades sistémicas graves como enfermedades cardiovasculares o pulmonar intersticial que incrementan la mortalidad [4]. Por ello resulta necesario analizar la frecuencia de casos qué grupos etarios y sociales son las más afectados y como responden a los tratamientos aplicados 
 
 ## Objetivos de investigación
 - Objetivo general
-Evaluar el perfil epidemiológico distribución por grupos poblacionales y esquemas terapéuticos de los pacientes con artritis según la base de datos.
+  Evaluar el perfil epidemiológico distribución por grupos poblacionales y esquemas terapéuticos de los pacientes con artritis según la base de datos.
   
 - Objetivos específicos
   - Determina la distribución de caso de artritis en un grupo etarios sexo y características sociodemográfico disponible para identificar los grupos más afectados
