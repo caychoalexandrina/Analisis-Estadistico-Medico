@@ -15,7 +15,7 @@ según el MINSA, en el Perú los registros de morbilidad nos representa como uno
   - Comparar la variable clínicas y terapéuticas entre sus grupos de pacientes para detectar diferencias significativas en el manejo y evolución de la enfermedad.
     
 ## Metodología estadística
-El análisis se desarrolla a partir de la base de datos ubicadas la carpeta datos, a través de los gráficos de hemograma y distribución de dispersión seguido de la prueba de chi cuadrado para evaluar asociaciones entre grupos sociales y qué más terapéuticos. 
+El análisis se desarrolla a partir de la base de datos ubicadas la carpeta datos, a través de los gráficos de histogramas y diagramas de dispersión seguido de la prueba de chi cuadrado para evaluar asociaciones entre grupos sociales y qué más terapéuticos. 
 
 ## Diccionario de variables
 Vease el anexo en Excel
