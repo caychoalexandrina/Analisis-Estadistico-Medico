@@ -1,0 +1,410 @@
+------------------------------------------------------------------------
+
+title: "Grupo_09_pc_1_1ejemplo" Alumnos:
+
+\- Alexandrina Caycho Castañeda"
+
+\- "Christopher Muñoz Hernandez"
+
+\- "Miha valentina Quispe"
+
+\- "Angie Huaricallo Gutierrez"
+
+\- "Kiara Alderete Quintana
+
+" format: html editor: visual ---
+
+# 1 Los paquetes y el dataset para esta sesión
+
+Al igual que en la sesión anterior, usaremos la función `install.packages()` para instalar el paquete `finalfit` y `flextable` y la función library para cargar los paquetes necesarios. Los paquetes finalfit y flextable serán necesarios para generar tablas descriptivas.
+
+```{r}
+# install.packages("finalfit")
+# install.packages("flextable")
+# install.packages("gtsummary")
+```
+
+```{r}
+library(tidyverse)
+library(here)
+library(rio)
+library(gtsummary) ## Para la "Tabla 1"
+library(finalfit) ## Para recodificar
+library(flextable) ## Para exportar tablas
+```
+
+Para mostrar el proceso de inspección y limpieza de datos usaremos un dataset que contiene información de pacientes con diabetes. Abajo, el código para importar el dataset. Recuerda que el dataset `s04_data_dengue` debe estar en tu folder "data set asignada grupos".
+
+```{r}
+dengue <- import("../Data Set Asignada Grupos/dengue.csv")
+```
+
+# 2 Resumen de datos
+
+Un paso fundamental en el análisis de datos es la estadística descriptiva la cual la realizamos para resumir los datos y ganar conocimiento sobre estos. En la estadística descriptiva se pueden emplear medidas de resumen y gráficos. Esta sesión mostrará el uso de medidas de resumen para describir datos de pacientes. Pero primero, veamos los tipos de datos con lo que lidiaremos.
+
+## 2.1 Tipos de variables
+
+La información de los pacientes con dengue viene en forma de variables que pueden ser de dos tipos: **variables categóricas o variables numéricas**. Los datos de las variables categóricas pueden ser ordinales o no, y los datos de las variables numéricas pueden ser discretos o continuos.
+
+En nuestra base de datos de **dengue**, un ejemplo de variable categórica es **Género**, que presenta las categorías masculino y femenino. También tenemos variables categóricas como **NS1, IgG e IgM**, que presentan resultados positivo o negativo. Otras variables categóricas son **Zona, Tipo_Zona, Tipo_Vivienda, Distrito y Resultado**.
+
+La variable numérica de nuestra base de datos es **Edad**, ya que representa la edad de los pacientes en años y se expresa mediante valores numéricos enteros. Por ejemplo, podemos encontrar pacientes de 10, 15, 22, 31 o 63 años.
+
+# 3 El "paso 0" del análisis descriptivo
+
+Antes de iniciar el análisis descriptivo de tus datos, estos deben ser inspeccionados para la eliminación de errores en la codificación o transformación de valores perdidos o anómalos. La transformación de variable (por ejemplo, para obtener una distribución similar a la normal) puede ocurrir en etapas avanzadas del análisis. Además de esto, es importante estar conciente de los tipos de datos presentes, el número de variables y el número de observadi8ik…
+
+```         
+```
+
+```{r}
+str(dengue)
+```
+
+El dataset `dengue` tiene variables numéricas y categóricas (`character`) e incluye 10 variables para 1000 observaciones.
+
+# 4 Resumen de variables categóricas
+
+Las variables categóricas pueden ser resumidas usando sus distribuciones, es decir al estimar la frecuencia de cada categoría. Aquí podemos usar frecuencias simples y frecuencias porcentuales. Es importante resumir también los datos perdidos. En R, podemos resumir una variable categórica usando la función `table()`. Aquí un ejemplo para la variable `Resultado` de dengue.
+
+```{r}
+table(dengue$Resultado, useNA = "ifany")
+```
+
+Un resumen igual de útil es la frecuencia relativa. Podemos realizar esto al combinar la función `prop.table()` y `table()`. La primera función calcula la proporción.
+
+```{r}
+prop.table(table(dengue$Resultado, useNA = "ifany"))
+
+```
+
+En el dataset, **46.7% de los pacientes tienen resultado negativo para dengue y el 53.3% tienen resultado positivo para dengue.**
+
+Una forma alternativa de calcular la frecuencia simple y relativa es usando la función `count()` de `tidyverse`.
+
+```{r}
+dengue |>
+  count(Resultado, sort = TRUE)
+```
+
+Conocer y mostrar los valores perdidos en un dataset es importante, por ejemplo para decidir si podría ser necesario realizar una imputación de datos o para que los resultados y conclusiones de un estudio sean interpretados con cautela. El valor `ifany` del argumento `useNA =` permite que los valores perdidos se muestren. En la variable `Resultado` podemos verificar si existen valores perdidos.
+
+```{r}
+prop.table(table(dengue$Resultado, useNA = "ifany"))
+```
+
+Por otra parte, la función `count()` de `tidyverse` muestra por defecto los valores perdidos.
+
+```{r}
+dengue |>
+  count(Resultado, sort = TRUE)
+```
+
+En el dataset `dengue` no se presentan valores perdidos en la variable `Resultado`.
+
+# 5 Resumen de variables continuas
+
+## 5.1 Media
+
+Los datos numéricos también tienen una distribución. No obstante, reportar la distribución de cada valor no es adecuado debido a que los valores únicos en una variable numérica son muchos. Una manera efectiva de resumir las variables numéricas es a partir de usar solo uno, dos o unas cuantas medidas resumen. Una de estos es el resumen con medidas de centralidad: media, mediana o moda. En R, usamos la función `mean()` para calcular el valor promedio para una variable numérica. Si hay datos perdidos en la variable (como sucede con `imc`), es importante añadir el valor `TRUE` al argumento `na.rm =`. Esta elimina los valores perdidos del cálculo.
+
+```{r}
+mean(dengue$Edad, na.rm = TRUE)
+```
+
+## 5.2 La desviación estandard
+
+Otra medida util para describir datos numéricos son las estadísticos de dispersión (medidas de dispersión). La desviación estandard es una de estas y puede ser definido como "*La distancia promedio entre los valores y su promedio*". En R, calculamos la desviación estandard usando la función `sd()`.
+
+```{r}
+sd(dengue$Edad, na.rm = TRUE)
+```
+
+## 5.3 Otras medidas de resumen
+
+Otras medidas útiles para describir datos numéricos incluyen la mediana, el rango intercuartílico y el rango (mínimo y máximo). La mediana es el valor que divide a los datos en la mitad: 50% de los datos se encuentran arriba y 50% debajo de este. En R, las funciones para calcular la mediana es `median()`, `IQR()` para el rango intercuartílico, y `min()` y `max()` para encontrar el valor mínimo y máximo, respectivamente.
+
+```{r}
+median(dengue$Edad, na.rm = TRUE)
+```
+
+```{r}
+min(dengue$Edad, na.rm = TRUE)
+```
+
+```{r}
+IQR(dengue$Edad, na.rm = TRUE)
+```
+
+## 5.4 ¿Mediana o media? ¿Desviación estandard o rango intercuartílo?
+
+En estadística existe un concepto llamado la "distribución normal", conocida tambien como la distribución Gausiana. En la naturaleza existen variables (como peso o presión sanguínea) que si los mostraramos en un histograma, estos se aproximarían a una distribución normal. La distribución normal puede ser definida con la siguiente formula matemática:
+
+$$\mbox{Pr}(a < x \leq b) = \int_a^b \frac{1}{\sqrt{2\pi}\sigma} e^{-\frac{1}{2}\left( \frac{x-\mu}{\sigma} \right)^2} \, dx$$
+
+De esta formula matemática es importante notar que esta definida por dos parámetros: la media ($\mu$) y desviación estandard ($\sigma$). La importancia de reconocer esto es que a partir de conocer el promedio y desviación estandard de una distribución que se aproxima a la normal, podremos conocer muchas de sus propiedades.
+
+La distribución de la variable **Edad** en los pacientes con dengue permite observar cómo se distribuyen las edades en el dataset. A partir de esta distribución podemos evaluar si la edad se aproxima a una distribución normal y determinar qué medidas descriptivas son más adecuadas para resumir los datos. En este caso, podemos utilizar la **media, la mediana, la desviación estándar y el rango intercuartílico** para describir la edad de los pacientes.
+
+```{r}
+par(mfrow=c(1,2))
+hist(dengue$Edad)
+```
+
+Nota que mientras que la distribución de la variable imc es similar a la distribución normal, la distribución de la variable insulina acumula los valores a la derecha. Ahora veamos cómo la media varía de la mediana cuando los datos tienen una distribución normal vs una distribución no normal.
+
+```{r}
+mean(dengue$Edad, na.rm = T)
+```
+
+```{r}
+median(dengue$Edad, na.rm = T)
+```
+
+```{r}
+mean(dengue$Edad, na.rm = T)
+```
+
+```{r}
+median(dengue$Edad, na.rm = T)
+```
+
+## 6.5 La función `summary()`
+
+`summary()` es una función de R que permite calcular varias medidas estadísticas a la vez. Incluyendo las que ya hemos visto arriba. “Abajo, un ejemplo con la variable Edad.”
+
+```{r}
+summary(dengue$Edad)
+```
+
+1st. y 3rd Qu. son los valores del rango intercuartílico.
+
+# 7 Resumen por otra variable
+
+Conocer la frecuencia de pacientes con dengue positivo y dengue negativo es informativo. No obstante, en el proceso de análisis será útil preguntarnos, por ejemplo, cómo se distribuyen los casos de dengue según la edad. En R, podemos calcular esto utilizando las funciones `group_by()` y `summarise()`. La función `group_by()` permite agrupar las observaciones de acuerdo con una o más variables, mientras que `summarise()` permite obtener resultados resumidos para cada grupo.
+
+El código abajo agrupa a los participantes según la variable grupo_edad (los grupos de edad: \<50, \<=25, 26-35, 36-50) y en la función `summarize()` se realiza el conteo del número de observaciones y el porcentaje.
+
+```{r}
+dengue <- dengue |>
+  mutate(grupo_edad = case_when(
+    Edad <= 25 ~ "<=25",
+    Edad <= 35 ~ "26-35",
+    Edad <= 50 ~ "36-50",
+    Edad > 50 ~ ">50"
+  ))
+```
+
+```{r}
+dengue |>
+  group_by(grupo_edad) |>
+  summarise(
+    n_observ = n(),
+    porcentaje = (n_observ / nrow(dengue)) * 100
+  )
+```
+
+Aquí otro ejemplo con la variable grupo_edad. Aquí, `group_by()` agrupa a los pacientes según grupos de edad y con `summarise()` se calcula el número de pacientes y el porcentaje correspondiente a cada grupo.
+
+```{r}
+dengue |>
+  group_by(Resultado) |>
+  summarize(promedio = mean(Edad, na.rm = T))
+```
+
+Podemos hacer resúmenes incluso más complejos. Por ejemplo, podemos calcular el promedio de edad según el resultado de dengue y el grupo de edad. Para esto, añadimos la variable adicional `grupo_edad` a la función `group_by()`. Aquí realizaremos un ejemplo de agrupamiento por resultado de dengue y grupo de edad para calcular el promedio de edad.
+
+```{r}
+dengue |>
+  mutate(grupo_edad = cut(Edad,
+                          breaks = c(-Inf, 25, 35, 50, Inf),
+                          labels = c("<=25", "26-35", "36-50", ">50"))) |>
+  group_by(Resultado, grupo_edad) |>
+  summarize(promedio = mean(Edad, na.rm = T))
+```
+
+Podemos calcular varios tipos de resúmenes a la vez para los datos agrupados. Aquí, además del promedio, se calcula la desviación estandard y el valor máximo de cada grupo.
+
+```{r}
+dengue$grupo_edad <- cut(
+  dengue$Edad,
+  breaks = c(-Inf, 25, 35, 50, Inf),
+  labels = c("<=25", "26-35", "36-50", ">50")
+)
+```
+
+```{r}
+dengue |>
+  group_by(Resultado, grupo_edad) |>
+  summarize(
+    promedio_edad = mean(Edad, na.rm = TRUE),
+    DE = sd(Edad, na.rm = TRUE),
+    max_valor_edad = max(Edad, na.rm = TRUE)
+  ) |>
+  as.data.frame()
+```
+
+Al calcular los resúmenes estadísticos podemos hacer filtros de modo que el cálculo de haga para un grupo en específico y estos se muestren en formas de columnas. Por ejemplo, podría ser de nuestro interés calcular resumenes estadísticos para comparar pacientes con diabetes y sin diabetes, según grupo de edad. Esto es posible usando el filtro como se muestra abajo.
+
+```{r}
+dengue |>
+  group_by(grupo_edad) |>
+  summarize(
+    max_edad_dengue_positivo = max(Edad[Resultado == "Dengue positivo"], na.rm = TRUE),
+    max_edad_dengue_negativo = max(Edad[Resultado == "Dengue negativo"], na.rm = TRUE),
+    prom_edad_dengue_positivo = mean(Edad[Resultado == "Dengue positivo"], na.rm = TRUE),
+    prom_edad_dengue_negativo = mean(Edad[Resultado == "Dengue negativo"], na.rm = TRUE)
+  )
+```
+
+La función `filter()` de tidyverse es otra función para el manejo de datasets. Esta función permite filtrar las observaciones en base a una variable.
+
+En R, podemos usar `filter()` para filtrar observaciones y luego realizar resúmenes en estas. Abajo se muestra un ejemplo usando la función `filter()` para seleccionar solo a los pacientes con dengue positivo. En la función `summarize()` calculamos los percentiles (25, 50, 75) de la edad por grupo de edad, considerando únicamente a los pacientes con dengue positivo.
+
+```{r}
+dengue |>
+  filter(Resultado == "Dengue positivo") |>
+  group_by(grupo_edad) |>
+  summarize(
+    p25 = quantile(Edad, probs = 0.25, na.rm = TRUE),
+    p50 = quantile(Edad, probs = 0.50, na.rm = TRUE),
+    p75 = quantile(Edad, probs = 0.75, na.rm = TRUE)
+  )
+```
+
+Otra función de `tidyverse` para manipular datasets es `across()`. Esta función permite manipular multiples variables a la vez (multiples columnas a la vez).
+
+Para el resumen de datos, podemos usar `group_by()` para agrupar pacientes según una variable y luego usar across dentro de `summarize()` para realizar resumenes para multiples variables. Hay dos argumentos en la función `across()`: `.cols =` y `.fns =`. La primera es para especificar cuales serán las columnas a usar y la segunda cuales funciones se aplicarán para las variables seleccionadas.
+
+```{r}
+dengue |>
+  group_by(Resultado) |>
+  summarize(
+    across(
+      .cols = c(Edad),
+      .fns = list(
+        "promedio" = mean,
+        "DE" = sd,
+        "máximo" = max
+      ),
+      na.rm = TRUE
+    )
+  )
+```
+
+Podemos mejorar incluso más el código de arriba añadiendo la función `where()` al argumento `.cols =`. la función `where()` de tidyverse selecciona las variables con una característica específica, por ejemplo, que sea numérica.
+
+```{r}
+dengue |>
+  group_by(Resultado) |>
+  summarize(
+    across(
+      .cols = where(is.numeric),
+      .fns = list(
+        "promedio" = mean,
+        "DE" = sd,
+        "máximo" = max
+      ),
+      na.rm = TRUE
+    )
+  )
+```
+
+# 8 Una pausa para hablar sobre el select()
+
+En la siguiente sesión usaremos la función `select()`, una función más para el manejo de datasets. Especificamente, `select()` extrae variables (columnas) a una nueva tabla.
+
+# 9 La "Tabla 1" con el paquete de `gtsummary`
+
+En investigación de ciencias en la salud los estudios epidemiológicos son comunes. Estos estudios muestran la descripción de la muestra o población en estudio en la primera tabla, la tabla 1. En la tabla 1 es entonces donde tendremos que mostrar los resúmenes descriptivos que creamos pertinentes. La función `tbl_summary()` del paquete `gtsummary` facilita la construcción de esta tabla.
+
+El código abajo muestra como podemos construir la tabla 1. Para este ejemplo, se seleccionan 8 variables.
+
+```{r}
+names(dengue)
+```
+
+```{r}
+dengue |>
+  select(Genero, Edad, NS1, IgG, IgM, Tipo_Zona, Resultado, grupo_edad) |>
+  tbl_summary()
+```
+
+La función `tbl_summary()` acepta argumentos para modificar o añadir información a la tabla descriptiva. Por ejemplo, el argumento `by =` permite describir a los pacientes según estado de diabetes.
+
+```{r}
+dengue |>
+  select(Genero, Edad, NS1, IgG, IgM, Tipo_Zona, Resultado, grupo_edad) |>
+  tbl_summary(
+    by = Resultado
+  )
+```
+
+Pero las tablas deben ser autoexplicativas. Al construir la tabla asegúrate de configurar el idioma acorde a las instrucciones del tutor o las instrucciones para el autor de la revista. Abajo, se muestra cómo configurar el idioma y el estilo de la tabla (esto es secundario, el modo por defecto es lo suficientemente bueno).
+
+```{r}
+theme_gtsummary_language(language = "es") # idioma es = español
+theme_gtsummary_journal(journal = "jama")
+```
+
+Adicionalmente, es importante que cuando se construya la tabla 1 para un reporte, las variables deben estar correctamente codificadas y se deben corregir errores en los nombres. El código abajo muestra la las modificaciones necesarias para el dataset data_diabetes. Las funciones mostradas aquí las hemos usado en sesiones anteriores, excepto `ff_label()` del paquete `finalfit` la cual es una función que facilita añadir las etiquetas a las variables.
+
+```{r}
+dengue_0 = dengue |>
+  mutate(
+    Edad = ff_label(Edad, "Edad (años)"),
+    grupo_edad = as.factor(grupo_edad) |>
+      fct_relevel("<=25", "26-35", "36-50", ">50") |>
+      ff_label("Grupo etario"),
+    Genero = ff_label(Genero, "Género"),
+    NS1 = ff_label(NS1, "Prueba NS1"),
+    IgG = ff_label(IgG, "Prueba IgG"),
+    IgM = ff_label(IgM, "Prueba IgM"),
+    Tipo_Zona = ff_label(Tipo_Zona, "Tipo de zona"),
+    Resultado = ff_label(Resultado, "Resultado")
+  )
+```
+
+Ahora, generamos la tabla según estado de diabetes.
+
+```{r}
+tabla_1 = dengue_0 |>
+  select(Genero, Edad, NS1, IgG, IgM, Tipo_Zona, Resultado, grupo_edad) |>
+  tbl_summary(by = Resultado) |>
+  modify_spanning_header(all_stat_cols() ~ "**Resultado de dengue**") |>
+  add_overall()
+
+tabla_1
+```
+
+Podemos mejorar aún más la tabla al añadir el nombre Añadiendo nombre a la variable dependiente y una columna de totales.
+
+```{r}
+tabla_1 = dengue |>
+  select(Genero, Edad, NS1, IgG, IgM, Zona, Tipo_Zona, Resultado) |>
+  tbl_summary(by = Resultado) |>
+  modify_spanning_header(all_stat_cols() ~ "**Dengue**") |>
+  add_overall()
+
+tabla_1
+```
+
+## 9.1 Exportando la tabla.
+
+Para exportar la tabla que hemos generado, usaremos la función as_flex_table() y save_as_docx del paquete `flextable`. La primera función transforma el objeto (la tabla) a un formato exportable y la segunda la guarda en nuestro directorio.
+
+```{r}
+tabla_1_flex = as_flex_table(tabla_1) # Convertir a flex table
+save_as_docx(tabla_1_flex, path = "tabla_1_flex.docx") # Guardar tabla
+```
+
+Deberías poder ver la tabla exportaba en la carpeta de tu proyecto.
+
+\
+\
+\
+
+![](images/clipboard-1263043854.png)
+
+![](images/clipboard-645917808.png)

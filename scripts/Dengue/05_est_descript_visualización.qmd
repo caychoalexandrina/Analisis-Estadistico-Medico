@@ -1,0 +1,687 @@
+---
+
+
+title: Grupo_09_pc_2_1
+author: 
+-- "Alexandrina Caycho Castañeda"
+
+- "Christopher Muñoz Hernandez"
+
+- "Miha valentina Quispe"
+
+- "Angie Huaricallo Gutierrez"
+
+- "Kiara Alderete Quintana
+format: html
+editor: visual
+---
+
+# Paquetes para visualizar datos
+
+```{r}
+#install.packages("gridExtra")
+```
+
+```{r}
+library(tidyverse)
+library(rio)
+library(here)
+library(gridExtra) ## Para múltiple gráficos en una sola página
+library(GGally) ## Para gráficos de correlación
+library(forcats)
+```
+
+# Cargando los datos
+
+El *dataset* contiene datos de 755 pacientes con cáncer de mama. El *dataset* incluye 19 variables entre demográficas, clínicas y variables patológicas.
+
+```{r}
+list.files("../Data Set Asignada Grupos", pattern = "dengue")
+```
+
+```{r}
+data_dengue <- import("../Data Set Asignada Grupos/dengue.csv")
+```
+
+```{r}
+list.files("data", pattern = "s05")
+```
+
+## Examinamos los datos
+
+`str()` es la función para ver la estructura de los datos.
+
+```{r}
+str(data_dengue)
+```
+
+## Conversión de caracteres a factor (categóricos) usando la función `mutate_if()`
+
+Las variables categóricas (ej. Estadio T) han sido importadas como caracteres. Necesitamos transformalo a factores. En RStudio, factores es el tipo de dato para trabajar con variables categóricas.
+
+```{r}
+data_dengue <- data_dengue |>
+  mutate_if(is.character, as.factor)
+
+str(data_dengue)
+```
+
+# Visualizando distribución de datos
+
+# 1. Visualizando datos categóricos
+
+Gráficos de barra Los gráficos de barra son adecuados para mostrar frecuencias de variables categóricas.
+
+```{r}
+names(data_dengue)
+```
+
+```{r}
+data_dengue |>
+  ggplot(aes(x = Resultado)) +
+  geom_bar()
+```
+
+Aquí, añadimos la función `fct_infreq()` de paquete forcats para ordenar (en orden decreciente) las barras del conteo, por estado marital.
+
+```{r}
+data_dengue |>
+  ggplot(aes(x = fct_infreq(Resultado))) +
+  geom_bar()
+```
+
+Con la función `labs()` podemos añadir nombres a los ejes del gráficos.
+
+```{r}
+data_dengue |>
+  ggplot(aes(x = fct_infreq(Resultado))) +
+  geom_bar() +
+  labs(
+    y = "Frecuencia",
+    x = "Resultado de dengue"
+  )
+```
+
+Para el gráfico de barra podemos usar frecuencias relativas. Por ejemplo, un gráfico de barras que muestre proporciones. Aquí es necesario calcular las proporciones. Nota que seguida a `y =` se muestra el cálculo para convertir los conteos a proporciones.
+
+```{r}
+data_dengue |>
+  ggplot(aes(
+    x = Tipo_Zona,
+    y = after_stat(count / sum(count))
+  )) +
+  geom_bar() +
+  labs(
+    y = "Proporción",
+    x = "Tipo de zona"
+  )
+```
+
+# 2. Visualizando Datos Numéricos
+
+## 2.1. Con histogramas
+
+Para visualizar conteos. Nota que aquí, la variable `hemoglobina_g_dL` es numérica y la función para producir un histograma es `geom_histogram()`
+
+```{r}
+data_dengue |>
+  ggplot(aes(x = Edad)) +
+  geom_histogram() +
+  labs(
+    y = "Frecuencia",
+    x = "Edad (años)"
+  )
+```
+
+Un histograma de proporciones. Aquí `..density..` es la estimación de densidad que reemplaza al conteo crudo. Toda el area del gráfico de densidad suma 1.
+
+```{r}
+data_dengue |>
+  ggplot(aes(x = Edad)) +
+  geom_histogram(aes(y = after_stat(density))) +
+  labs(
+    y = "Densidad",
+    x = "Edad (años)"
+  )
+```
+
+A veces, puede ser util visualizar gráficos de lado a lado. Aquí dos histogramas lado a lado usando la función `grid.arrange()`
+
+```{r}
+hist_1 <- data_dengue |>
+  ggplot(aes(x = Edad)) +
+  geom_histogram() +
+  labs(
+    y = "Frecuencia",
+    x = "Edad (años)"
+  )
+
+hist_2 <- data_dengue |>
+  ggplot(aes(x = Edad)) +
+  geom_histogram(aes(y = after_stat(density))) +
+  labs(
+    y = "Densidad",
+    x = "Edad (años)"
+  )
+```
+
+```{r}
+grid.arrange(hist_1, hist_2, ncol = 2)
+```
+
+Conteo con un número de barras distinto
+
+Podemos cambiar los intervalos para la generación del histograma usando el argumento bins dentro de la función `geom_histogram()`
+
+```{r}
+data_dengue |>
+  ggplot(aes(x = Edad)) +
+  geom_histogram(bins = 10) +
+  labs(
+    y = "Frecuencia",
+    x = "Edad (años)"
+  )
+```
+
+Modificando los colores de las barras del histograma
+
+```{r}
+data_dengue |>
+  ggplot(aes(x = Edad)) +
+  geom_histogram(
+    color = "white",
+    fill = "cornflowerblue"
+  ) +
+  labs(
+    y = "Frecuencia",
+    x = "Edad (años)"
+  )
+```
+
+Modificando color en gráficos de barras. Nota que aquí, usamos el argumento fill para colorear las barras pertenecientes a las categorías.
+
+```{r}
+data_dengue |>
+  ggplot(aes(
+    x = fct_infreq(Genero),
+    fill = Genero
+  )) +
+  geom_bar() +
+  labs(
+    y = "Frecuencia",
+    x = "Género"
+  )
+```
+
+## 2.2. Con Boxplots (gráfico de cajas y bigotes)
+
+Para mostrar datos de una variable en un gráfico de cajas y bigotes usamos la función `geom_boxplot()`
+
+```{r}
+data_dengue |>
+  ggplot(aes(y = Edad)) +
+  geom_boxplot() +
+  theme(
+    axis.text.x = element_blank(),
+    axis.ticks.x = element_blank()
+  ) +
+  labs(y = "Edad (años)")
+```
+
+La función nativa de R, `boxplot()`, permite realizar el mismo gráfico.
+
+```{r}
+box_edad_base <- boxplot(
+  data_dengue$Edad,
+  ylab = "Edad (años)",
+  horizontal = TRUE,
+  col = "salmon"
+)
+```
+
+# 3. Visualizando variables categóricas *versus* categóricas
+
+```{r}
+data_dengue |>
+  ggplot(aes(x = Genero, fill = Resultado)) +
+  geom_bar(position = "dodge") +
+  labs(
+    y = "Frecuencia",
+    x = "Género",
+    fill = "Resultado de dengue"
+  )
+```
+
+Qué esta mal con esto?
+
+```{r}
+data_dengue |>
+  group_by(Genero, Resultado) |>
+  count() |>
+  group_by(Genero) |>
+  mutate(Proportion = n / sum(n)) |>
+  ggplot(aes(
+    x = Genero,
+    y = Proportion,
+    fill = Resultado
+  )) +
+  geom_bar(
+    position = "dodge",
+    stat = "identity"
+  ) +
+  labs(
+    y = "Proporción",
+    x = "Género",
+    fill = "Resultado de dengue"
+  )
+```
+
+```{r}
+addmargins(
+  prop.table(
+    table(data_dengue$Resultado, data_dengue$Genero),
+    margin = 2
+  ),
+  1
+)
+```
+
+# 4. Visualizando distribución de variables continuas *versus* categóricas
+
+## 4.1. Gráficos de barras
+
+```{r}
+data_dengue |>
+  filter(!is.na(Tipo_Zona) & !is.na(Resultado)) |>
+  group_by(Tipo_Zona, Resultado) |>
+  summarise(
+    n = n(),
+    promedio = mean(Edad, na.rm = TRUE),
+    de = sd(Edad, na.rm = TRUE)
+  ) |>
+  ggplot(aes(x = Tipo_Zona, y = promedio, fill = Resultado)) +
+  geom_bar(stat = "identity", position = "dodge") +
+  geom_errorbar(
+    aes(ymin = promedio - de, ymax = promedio + de),
+    width = 0.5,
+    position = position_dodge(0.9)
+  ) +
+  labs(
+    y = "Edad promedio",
+    x = "Tipo de zona",
+    fill = "Resultado"
+  )
+```
+
+## 4.1. Boxplots lado a lado
+
+```{r}
+data_dengue |>
+  filter(!is.na(Edad) & !is.na(Resultado)) |>
+  ggplot(aes(y = Edad, x = Resultado)) +
+  geom_boxplot() +
+  labs(
+    y = "Edad (años)",
+    x = "Resultado"
+  )
+```
+
+```{r}
+data_dengue |>
+  filter(!is.na(Edad) & !is.na(Resultado) & !is.na(Genero)) |>
+  ggplot(aes(y = Edad, x = Resultado, fill = Genero)) +
+  geom_boxplot() +
+  labs(
+    y = "Edad (años)",
+    x = "Resultado",
+    fill = "Género"
+  )
+```
+
+```{r}
+data_dengue |>
+  filter(!is.na(Edad) & 
+           !is.na(Resultado) & 
+           !is.na(Genero)) |>
+  ggplot(aes(
+    y = Edad,
+    x = Resultado,
+    fill = Genero
+  )) +
+  geom_boxplot() +
+  labs(
+    y = "Edad (años)",
+    x = "Resultado",
+    fill = "Género"
+  )
+```
+
+## 4.3. Filas de histogramas
+
+```{r}
+data_dengue |>
+  filter(!is.na(Resultado) & !is.na(Edad)) |>
+  ggplot(aes(x = Edad)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    bins = 20,
+    color = "black",
+    fill = "white"
+  ) +
+  labs(
+    x = "Edad (años)",
+    y = "Densidad"
+  ) +
+  facet_wrap(~Resultado, nrow = 2) +
+  ggtitle("Distribución de edad según resultado de dengue")
+```
+
+# 5. Visualización para variables continuas versus continuas
+
+Usamos la función geom_point para generar gráficos de dispersión y visualizar la relación de dos varaibles numéricas
+
+```{r}
+str(data_dengue)
+```
+
+```{r}
+names(data_dengue)[sapply(data_dengue, is.numeric)]
+```
+
+```{r}
+data_dengue |>
+  mutate(Paciente = row_number()) |>
+  ggplot(aes(x = Paciente, y = Edad)) +
+  geom_point() +
+  labs(
+    x = "Número de paciente",
+    y = "Edad (años)"
+  )
+```
+
+La función geom_smoth añade una línea de regresión al gráfico. "lm" es para linear model
+
+```{r}
+data_dengue |>
+  mutate(Paciente = row_number()) |>
+  ggplot(aes(x = Paciente, y = Edad)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = TRUE) +
+  labs(
+    x = "Número de paciente",
+    y = "Edad (años)"
+  )
+```
+
+Aquí, función geom_smooth() añade una línea de tendencia suavizada al gráfico.
+
+```{r}
+data_dengue |>
+  mutate(Paciente = row_number()) |>
+  ggplot(aes(x = Paciente, y = Edad)) +
+  geom_point() +
+  geom_smooth(stat = "smooth", se = TRUE) +
+  labs(
+    x = "Número de paciente",
+    y = "Edad (años)"
+  )
+```
+
+Finalmente, la función `ggpairs()` permite visualizar multiple variables numerica a la vez. Aquí, combinamos la funciónm select() (para seleccionar las variables numéricas) y ggpairs, para generar el gráfico y los coeficientes de correlación.
+
+```{r}
+names(data_dengue)[sapply(data_dengue, is.numeric)]
+```
+
+```{r}
+data_dengue |>
+  mutate(
+    NS1_num = ifelse(NS1 == "Positivo", 1, 0),
+    IgG_num = ifelse(IgG == "Positivo", 1, 0)
+  ) |>
+  select(Edad, NS1_num, IgG_num) |>
+  ggpairs(
+    columnLabels = c("Edad", "NS1", "IgG")
+  )
+```
+
+# 6. Exportando figuras
+
+```{r}
+ggsave(
+  "correlacion_dengue.png",
+  width = 7,
+  height = 4,
+  dpi = 300
+)
+```
+
+```{r}
+getwd()
+```
+
+# SEMANA 6
+
+title: "Poder estadístico y cálculo de muestra" format: html ---
+
+# Cálculo del poder estadístico: también conocido como ¿Cuántos sujetos debo incluir en el estudio?
+
+Estimar el tamaño de muestra u observaciones para un estudio es una parte importante durante la elaboración del proyecto de investigación. Un estudio que incluya un número menor de sujetos de lo necesario podría llevar a fallar en rechazar la hipótesis nula, aunque sí exista un efecto real a nivel de la población. Un estudio que incluya más sujetos de los que era necesario, podría llevar a desperdiciar recursos.
+
+Existen varias fórmulas para realizar el cálculo de tamaño de muestra, la elección de alguna de estas depende del tipo de diseño y el desenlace de estudio (variable dependiente). En esta sesión se muestra ejemplos de cálculo de tamaño de muestra para estudios comunes en investigación de ciencias de la salud usando funciones del paquete **epiR** y la calculadora de tamaño de muestra Riskcal.
+
+# 1 Instalar y Cargar paquetes para el cálculo de análisis de poder estadístico
+
+Para esta sesión usaremos el paquete **epiR** que incluye funciones para calcular tamaños de muestra para estudios tranversales, casos y controles y estudios de cohorte.
+
+```{r}
+install.packages("epiR")
+```
+
+```{r}
+library(epiR)
+```
+
+# 2 Cálculo de muestra para un estudio de tranversal o de prevalencia (survey)
+
+Los estudios de prevalencia son estudios descriptivo que buscan describir un fenomeno de salud en una población en un momento dado. En este tipo de estudios, los estadísticos de interés incluye una proporción (o prevalencia), cuando la variable es categórica; o el promedio, cuando la variable es continua.
+
+Articulo:
+
+Ahmad, Md Kawsar & Eva, Farzana Akter (2025). *A Comprehensive Dengue Dataset of Bangladesh*. Mendeley Data.
+
+<https://data.mendeley.com/datasets/zdtc3n6xv2/1?utm_source=chatgpt.com>
+
+**Caso 1:** Un grupo de investigadores desea determinar la frecuencia de dengue en una población de la región de Dhaka, Bangladesh. Un estudio previo, basado en una base de datos de **1 000 participantes**, ha evaluado casos de dengue mediante marcadores serológicos como NS1, IgG e IgM, clasificando el resultado como dengue positivo o dengue negativo. ¿Cuál sería el tamaño de muestra necesario?
+
+```{r}
+table(data_dengue$Resultado)
+
+prop.table(table(data_dengue$Resultado)) * 100
+```
+
+## 2.1 Cálculo de tamaño de muestra usando la función `epi.sssimpleestb()` de **epiR**
+
+La función episssimpleestb() del paquete epiR permite calcular el tamaño de muestra para un estudio de prevalencia, cuando la variable dependiente es categórica. Es recomendable que se mantengan los valores de los argumentos mostrados en el código de abajo, excepto por Py que indica la prevalencia esperada del desenlace de interés.
+
+```{r}
+epi.sssimpleestb(
+  N = NA,
+  Py = 0.533, # Prevalencia esperada de dengue
+  epsilon = 0.05,
+  error = "absolute",
+  se = 1,
+  sp = 1,
+  nfractional = FALSE,
+  conf.level = 0.95
+)
+
+```
+
+Eso significa que, con una prevalencia esperada de dengue de **53.3 %**, un margen de error absoluto de **5 %** y un nivel de confianza del **95 %**, el tamaño de muestra calculado es de **383 participantes**.
+
+## 2.2 Usando la calculadora de tamaño de muestra en línea riskcalc
+
+Riskcalc es una calculadora en línea que permite calcular el tamaño de muestra para estudios de prevalencia, casos y controles y estudios de cohorte. Para acceder a la calculadora, haga clic en el siguiente enlace: <https://riskcalc.org/samplesize/.>
+
+Eliga el tipo de desenlace de interés. Para nuestro ejemplo, el desenlace es proporcional (prevalencia). Cambia el valor absoluto o precisión (d) a 0.05 e indica la proporción esperada en la población, el equivalente a Py (prevalencia esperada del desenlace de interés). Luego, haga click en calcular.
+
+Debería obtener un tamaño de muestra necesario de 383ahor.
+
+# 3 Cálculo de muestra para un estudio de casos y controles
+
+En los estudios de casos y controles se compara dos grupos: un grupo con el desenlace de interés (casos) y un grupo sin el desenlace de interés (controles).
+
+**Caso 2.** Un investigador desea evaluar la asociación entre residir en una **zona no desarrollada** y la presencia de dengue. Para ello, se comparará la frecuencia de esta exposición entre dos grupos independientes: sujetos con **dengue positivo (casos)** y sujetos con **dengue negativo (controles)**. Se plantea que el número de casos y controles sea igual. El estudio busca detectar una **razón de momios (odds ratio) de 1.18**.
+
+A partir de los datos disponibles, la prevalencia de exposición a una zona no desarrollada en los controles es de **47.75 %**.
+
+**¿Cuál es el número de casos y controles necesarios para llevar a cabo el estudio?**
+
+```{r}
+table(data_dengue$Tipo_Zona, data_dengue$Resultado)
+```
+
+```{r}
+tabla <- table(data_dengue$Tipo_Zona, data_dengue$Resultado)
+
+OR <- (276 * 244) / (257 * 223)
+OR
+```
+
+3.1 Cálculo de tamaño de muestra usando la función `epi.sscc()` de **epiR**
+
+La función epi.sscc(): Sample size, power or minimum detectable odds ratio for an unmatched or matched case-control study del paquete epiR permite calcular el número de casos y controles. En el ejemplo mostrado abajo, la función toma datos del odds ratio mínimo a detectar (OR = 1.85) y la proporción del desenlace en los controles (p0 = 0.224) (prevalencia de exposición al humo del tabaco en el grupo de sujetos sin antecedentes de accidente cerebrovascular).
+
+```{r}
+epi.sscc(
+  OR = 1.175062,
+  p1 = NA,
+  p0 = 0.4775,
+  n = NA,
+  power = 0.80,
+  r = 1,
+  phi.coef = 0,
+  design = 1,
+  sided.test = 2,
+  conf.level = 0.95,
+  method = "unmatched",
+  nfractional = FALSE,
+  fleiss = FALSE
+)
+```
+
+**`OR = 1.175062`** → OR que acabamos de calcular con tu `data_dengue`.
+
+**`p0 = 0.4775`** → proporción de exposición a **zona no desarrollada entre los controles (dengue negativo)**:
+
+\\\[
+223/467 = 0.4775 = 47.75\\%
+\\\]
+
+El tamaño de muestra necesario es de 4 830 participantes, distribuidos en 2 415 casos con dengue positivo y 2 415 controles con dengue negativo, considerando una razón de momios (OR) de 1.18, una potencia estadística del 80 % y un nivel de confianza del 95 %.3.2 Cálculo de tamaño de muestra línea riskcalc
+
+# 4 Cálculo de muestra para un estudio de cohorte
+
+**Caso 3.** Un grupo de investigadores desea evaluar el efecto de residir en una **zona no desarrollada** sobre el riesgo de presentar dengue. Para ello, se plantea realizar un estudio de cohorte con dos grupos: participantes expuestos (**residentes de zonas no desarrolladas**) y participantes no expuestos (**residentes de zonas desarrolladas**).
+
+En la base de datos de referencia, se observaron **276 casos de dengue positivo entre 499 participantes residentes en zonas no desarrolladas**, mientras que se observaron **257 casos de dengue positivo entre 501 participantes residentes en zonas desarrolladas**.
+
+Los investigadores desean realizar un nuevo estudio con un **80 % de poder estadístico**, un nivel de significancia de **0.05** y grupos de igual tamaño.
+
+**¿Cuál sería el tamaño de muestra necesario para los grupos de expuestos y no expuestos?**
+
+Para responder, utilizamos la función `epi.sscohortt()`: *Sample size, power or minimum detectable incidence rate ratio for a cohort study using person or animal time data*.
+
+```{r}
+args(epi.sscohortc)
+```
+
+```{r}
+table(data_dengue$Tipo_Zona, data_dengue$Resultado)
+```
+
+```{r}
+epi.sscohortc(
+  irexp1 = 276/499,
+  irexp0 = 257/501,
+  n = NA,
+  power = 0.80,
+  r = 1,
+  design = 1,
+  sided.test = 2,
+  nfractional = FALSE,
+  conf.level = 0.95
+)
+```
+
+# 4. Cálculo de poder estadístico
+
+**Caso 4.** Un grupo de investigadores desea evaluar la asociación entre residir en una **zona no desarrollada** y la presencia de dengue. Para ello, se consideran dos grupos independientes: participantes expuestos (**residentes de zonas no desarrolladas**) y participantes no expuestos (**residentes de zonas desarrolladas**).
+
+A partir de la base de datos disponible, se observaron **276 casos de dengue positivo entre 499 participantes residentes en zonas no desarrolladas**, mientras que se observaron **257 casos de dengue positivo entre 501 participantes residentes en zonas desarrolladas**.
+
+Se plantea realizar el estudio con aproximadamente **500 participantes por grupo**, utilizando un nivel de significancia de **0.05**.
+
+**Con 500 participantes por grupo, ¿tiene el estudio un poder estadístico adecuado (≥ 80 %) para detectar la diferencia observada en la frecuencia de dengue entre residentes de zonas no desarrolladas y desarrolladas?**
+
+La función `epi.sscohortt()`, del ejecicio anterior, tambien permite calcular el poder estadístico.
+
+```{r}
+epi.sscohortc(
+  irexp1 = 276/499,
+  irexp0 = 257/501,
+  n = 1000,
+  power = NA,
+  r = 1,
+  design = 1,
+  sided.test = 2,
+  nfractional = FALSE,
+  conf.level = 0.95
+)
+```
+
+El resultado muestra que con 150 participantes por grupo, el estudio tendría un poder estadístico de 73 % para detectar un hazard ratio de 1,69, bajo los supuestos establecidos. Esto significa que, si en la población realmente existe un efecto de esa magnitud, el estudio tendría una probabilidad aproximada del 73 % de detectarlo como estadísticamente significativo (rechazar correctamente la hipótesis nula). El poder estadístico es inferior al 80 % convencionalmente establecido como adecuado, por lo que los 150 participantes por grupo no serían suficientes para alcanzar el poder estadístico deseado.
+
+# 6 Actividades para el Portafolio Electrónico de las Actividades de Enseñanza y Aprendizaje
+
+En su documento de Quarto (.qmd) o documento reproducible
+
+1.  Escriba código de R que muestre el cálculo de tamaño de muestra necesario para un estudio de prevalencia
+
+    El tamaño de muestra necesario es de 383 participantes para un estudio de prevalencia de dengue.
+
+    ```{r}
+    epi.sssimpleestb(
+      N = NA,
+      Py = 0.533,
+      epsilon = 0.05,
+      error = "absolute",
+      se = 1,
+      sp = 1,
+      nfractional = FALSE,
+      conf.level = 0.95
+    )
+    ```
+
+2.  Escriba código de R que muestre el cálculo de tamaño de muestra necesario para un estudio de casos y controles
+
+```{r}
+epi.sscc(
+  OR = 1.175062,
+  p1 = NA,
+  p0 = 0.4775,
+  n = NA,
+  power = 0.80,
+  r = 1,
+  phi.coef = 0,
+  design = 1,
+  sided.test = 2,
+  conf.level = 0.95,
+  method = "unmatched",
+  nfractional = FALSE,
+  fleiss = FALSE
+)
+```
+
+El tamaño de muestra necesario es de 4 830 participantes: 2 415 casos y 2 415 controles.
