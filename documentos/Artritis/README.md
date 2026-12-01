@@ -1,7 +1,7 @@
 Es la inflamación o degeneración de una o más articulaciones, que causa principalmente dolor, rigidez e hinchazón. Existen más de 100 tipos distintos con diversas causas y tratamientos.
 
 ## Planteamiento del problema
-Las enfermedades reumáticas como la osteoartritis y artritis reumatoide constituyen la principal causa de dolor crónico óseo y discapacidad física en adultos mayores y adultos a nivel mundial [1, 2]. 
+Las enfermedades reumáticas como la osteoartritis y artritis reumatoide constituyen la principal causa de dolor crónico y discapacidad física en adultos mayores y adultos a nivel mundial [1, 2]. 
 Afectando a más de 528 millones de personas con osteoartritis y 18 millones con artritis reumatoide según la OMS.
 según el MINSA, en el Perú los registros de morbilidad nos representa como uno de los motivos de consulta externa más frecuente y de limitación funcional  [3]. El 40% de pacientes con artritis reumatoide no controlada desarrolla manifestaciones extra articulares o comorbilidades sistémicas graves como enfermedades cardiovasculares o pulmonar intersticial que incrementan la mortalidad [4]. Por ello resulta necesario analizar la frecuencia de casos qué grupos etarios y sociales son las más afectados y como responden a los tratamientos aplicados 
 
@@ -15,14 +15,13 @@ según el MINSA, en el Perú los registros de morbilidad nos representa como uno
   - Comparar la variable clínicas y terapéuticas entre sus grupos de pacientes para detectar diferencias significativas en el manejo y evolución de la enfermedad.
     
 ## Metodología estadística
-El análisis se desarrolla a partir de la base de datos ubicadas la carpeta datos. 
-a través de los gráficos de barra gua y distribución de dispersión seguido de la prueba de chi cuadrado para evaluar asociaciones entre grupos sociales y qué más terapéuticos. 
+El análisis se desarrolla a partir de la base de datos ubicadas la carpeta datos, a través de los gráficos de hemograma y distribución de dispersión seguido de la prueba de chi cuadrado para evaluar asociaciones entre grupos sociales y qué más terapéuticos. 
 
 ## Diccionario de variables
 Vease el anexo en Excel
 
 ## Informes de análisis
-Los informes el hallazgo de los hallazgo de procesamiento estadístico de la data mediante tabla de contingencia por grupo de población y gráficos de exploratorios de los juegos en la carpeta gráficas evidenciando la concentración de seguridad y distribución de los tratamientos administrados. 
+Los hallazgo de procesamiento estadístico de la data mediante tabla de contingencia por grupo de población y gráficos de exploratorios en la carpeta gráficas evidenciando la concentración de seguridad y distribución de los tratamientos administrados. 
 
 ## Conclusiones
 - El análisis de data no permite identificar grupos poblacionales la mayor carga de atención y cómo se distribuyen los sistemas terapéuticos actuales
