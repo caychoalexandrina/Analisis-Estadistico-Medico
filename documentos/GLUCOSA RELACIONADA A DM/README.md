@@ -1,7 +1,6 @@
 Es una alteración metabólica caracterizada por niveles elevados de glucosa en sangre (hiperglucemia) debido a defectos en la secreción de insulina, en su acción o en ambos. Incluye distintos tipos clínicos con causas, evolución y esquemas terapéuticos específicos.
 
 ## Planteamiento del problema
-
 La diabetes mellitus y las alteraciones de la glucosa en sangre representan un problema creciente de salud pública a nivel mundial y nacional, con un impacto relevante en la morbilidad, la discapacidad y el riesgo de complicaciones crónicas como enfermedades cardiovasculares, nefropatía, retinopatía y neuropatía. En el Perú, el control glucémico y el diagnóstico oportuno siguen siendo retos clave en la atención ambulatoria y hospitalaria. Por ello, resulta necesario analizar el comportamiento de la glucosa, su relación con variables clínicas y antropométricas como la circunferencia de cintura, el IMC o el perfil lipídico, y los factores asociados al desenlace metabólico en los pacientes evaluados.
 
 ## Objetivos de investigación
