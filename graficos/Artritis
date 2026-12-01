@@ -1,0 +1,124 @@
+import pandas as pd
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+
+# 1. Cargar datos de artritis (s02)
+df = pd.read_csv("s02_treat_artritis.csv")
+
+# 2. Rangos de edad de 10 en 10 y años de diagnóstico
+bins_edad = [40, 50, 60, 70, 80, 91]
+labels_edad = ["40–49", "50–59", "60–69", "70–79", "80–90"]
+df["Rango_Edad_10"] = pd.cut(df["Edad"], bins=bins_edad, labels=labels_edad, right=False)
+
+bins_dx = [0, 5, 10, 20, 30, 80]
+labels_dx = ["1–4 años", "5–9 años", "10–19 años", "20–29 años", "30+ años"]
+df["Rango_Anios_Dx"] = pd.cut(df["Anios_Dx"], bins=bins_dx, labels=labels_dx, right=False)
+
+# 3. Gráfico interactivo 1: Grupo etario (anillo) + Sexo (barras)
+edad_counts = df["Rango_Edad_10"].value_counts().sort_index()
+sexo_counts = df["Sexo"].value_counts()
+
+fig1 = make_subplots(
+    rows=1, cols=2,
+    specs=[[{"type": "domain"}, {"type": "xy"}]],
+    subplot_titles=("Grupo etario (rangos de 10 años)", "Distribución por sexo")
+)
+
+fig1.add_trace(
+    go.Pie(
+        labels=[f"{k} años" for k in edad_counts.index],
+        values=edad_counts.values,
+        hole=0.52,
+        textinfo="label+percent+value",
+        hovertemplate="<b>%{label}</b><br>Pacientes: %{value}<br>Porcentaje: %{percent}<extra></extra>"
+    ),
+    row=1, col=1
+)
+
+fig1.add_trace(
+    go.Bar(
+        x=sexo_counts.index.tolist(),
+        y=sexo_counts.values.tolist(),
+        text=[f"{v} ({v/len(df)*100:.1f}%)" for v in sexo_counts.values],
+        textposition="outside",
+        hovertemplate="<b>Sexo: %{x}</b><br>Pacientes: %{y}<extra></extra>"
+    ),
+    row=1, col=2
+)
+
+fig1.update_layout(
+    title_text="Artritis (s02) — Perfil demográfico interactivo (n = 530)",
+    showlegend=False,
+    template="plotly_white"
+)
+fig1.write_html("artritis_s02_demografia_interactivo.html", include_plotlyjs="cdn")
+
+# 4. Gráfico interactivo 2: Años Dx, CDAI/DAS28 y variables clínicas
+dx_counts = df["Rango_Anios_Dx"].value_counts().sort_index()
+med_cdai = df["CDAI_Medido"].value_counts()
+med_das = df["DAS28_Medido"].value_counts()
+
+vars_clin = [
+    ("sDMARDs", "sDMARDs"),
+    ("Esteroides_Mayor5mg", "Esteroides >5mg"),
+    ("Biologicos", "Biológicos"),
+    ("Tamizaje_Osteoporosis", "Tamizaje osteop."),
+    ("DMARDs", "DMARDs"),
+]
+si_labels = [lbl for _, lbl in vars_clin]
+si_vals = [int((df[col] == "Sí").sum()) for col, _ in vars_clin]
+
+fig2 = make_subplots(
+    rows=1, cols=3,
+    subplot_titles=("Años con diagnóstico", "Registro de índices", "Respuesta 'Sí' clínica")
+)
+
+fig2.add_trace(
+    go.Bar(
+        x=dx_counts.index.astype(str).tolist(),
+        y=dx_counts.values.tolist(),
+        name="Años Dx",
+        text=dx_counts.values.tolist(),
+        textposition="outside"
+    ),
+    row=1, col=1
+)
+
+fig2.add_trace(
+    go.Bar(
+        x=["No", "Sí"],
+        y=[int(med_cdai.get("No", 0)), int(med_cdai.get("Sí", 0))],
+        name="CDAI_Medido",
+        text=[int(med_cdai.get("No", 0)), int(med_cdai.get("Sí", 0))],
+        textposition="outside"
+    ),
+    row=1, col=2
+)
+
+fig2.add_trace(
+    go.Bar(
+        x=["No", "Sí"],
+        y=[int(med_das.get("No", 0)), int(med_das.get("Sí", 0))],
+        name="DAS28_Medido",
+        text=[int(med_das.get("No", 0)), int(med_das.get("Sí", 0))],
+        textposition="outside"
+    ),
+    row=1, col=2
+)
+
+fig2.add_trace(
+    go.Bar(
+        x=si_labels,
+        y=si_vals,
+        name="Sí",
+        text=[f"{v} ({v/len(df)*100:.1f}%)" for v in si_vals],
+        textposition="outside"
+    ),
+    row=1, col=3
+)
+
+fig2.update_layout(
+    title_text="Artritis (s02) — Diagnóstico, índices y manejo clínico (interactivo)",
+    template="plotly_white"
+)
+fig2.write_html("artritis_s02_clinico_interactivo.html", include_plotlyjs="cdn")
