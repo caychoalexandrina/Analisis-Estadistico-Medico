@@ -1,0 +1,73 @@
+# ==========================================
+# PROYECTO: ANALISIS ESTADISTICO DE DENGUE
+# ==========================================
+
+# 1. Cargar librerias
+library(ggplot2)
+library(dplyr)
+
+# 2. Importar base de datos
+dengue <- read.csv("datos/dengue.csv")
+
+# 3. Exploracion inicial
+head(dengue)
+str(dengue)
+summary(dengue)
+
+# 4. Verificar dimensiones
+dim(dengue)
+
+# 5. Verificar valores faltantes
+colSums(is.na(dengue))
+
+# 6. Distribucion por sexo
+table(dengue$Genero)
+
+# 7. Distribucion por resultado
+table(dengue$Resultado)
+
+# 8. Distribucion por edad
+summary(dengue$Edad)
+
+# 9. Grafico de casos por sexo
+ggplot(dengue, aes(x = Genero)) +
+  geom_bar(fill = "steelblue") +
+  labs(
+    title = "Distribucion de pacientes por sexo",
+    x = "Sexo",
+    y = "Frecuencia"
+  ) +
+  theme_minimal()
+
+# 10. Grafico de resultados
+ggplot(dengue, aes(x = Resultado)) +
+  geom_bar(fill = "tomato") +
+  labs(
+    title = "Distribucion de resultados de Dengue",
+    x = "Resultado",
+    y = "Frecuencia"
+  ) +
+  theme_minimal()
+
+# 11. Histograma de edad
+ggplot(dengue, aes(x = Edad)) +
+  geom_histogram(
+    fill = "skyblue",
+    color = "black",
+    bins = 10
+  ) +
+  labs(
+    title = "Distribucion de edad de los pacientes",
+    x = "Edad",
+    y = "Frecuencia"
+  ) +
+  theme_minimal()
+
+# 12. Analisis de pruebas diagnosticas
+table(dengue$NS1)
+table(dengue$IgG)
+table(dengue$IgM)
+
+# ==========================================
+# FIN DEL ANALISIS
+# ==========================================
