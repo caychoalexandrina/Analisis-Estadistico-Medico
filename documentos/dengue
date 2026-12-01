@@ -1,0 +1,23 @@
+# Análisis estadístico de Dengue
+
+## Descripción del proyecto
+Este proyecto está orientado al análisis estadístico de datos relacionados con el dengue, con el objetivo de explorar las variables clínicas y epidemiológicas, identificar patrones y realizar análisis descriptivos de la información.
+
+## Objetivo
+Analizar la información disponible sobre dengue mediante herramientas estadísticas y visualización de datos.
+
+## Contenido
+- Base de datos del estudio.
+- Diccionario de variables.
+- Análisis exploratorio de datos.
+- Tablas y gráficos estadísticos.
+- Interpretación de resultados.
+
+## Herramientas
+- RStudio
+- R
+- Estadística descriptiva
+- Visualización de datos
+
+## Organización
+La carpeta contiene los documentos y recursos correspondientes al análisis estadístico del dengue.
