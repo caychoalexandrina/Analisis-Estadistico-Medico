@@ -1,0 +1,256 @@
+---
+title: "Grupo_09_pc_1_1ejemplo"
+Alumnos:
+  - "Alexandrina Caycho Castañeda"
+  - "Christopher Muñoz Hernandez"
+  - "Miha valentina Quispe"
+  - "Angie Huaricallo Gutierrez"
+  - "Kiara Alderete Quintana"
+format: html
+editor: visual
+---
+
+## PRÁCTICA CALIFICADA 1
+
+## INTRODUCCIÓN
+
+Usando Package
+
+En R, los paquetes son conjuntos de funciones y herramientas que amplían las capacidades del programa. Para esta práctica se utilizará el paquete **readr**, que permite importar y trabajar de manera eficiente con archivos de datos, como los archivos CSV.
+
+```{r}
+library(readr)
+```
+
+El paquete `readr` se utiliza para facilitar la lectura de archivos CSV. En esta práctica se empleará para importar la base de datos correspondiente a los pacientes con dengue.
+
+```{r}
+datos <- read_csv("../Data Set Asignada Grupos/dengue.csv")
+```
+
+## 1. Base de datos: Dengue
+
+**Descripción:**
+
+```{r}
+names(datos)
+```
+
+La base de datos contiene información relacionada con pacientes evaluados para dengue, considerando características demográficas, resultados de pruebas serológicas y características de la zona y vivienda.
+
+```{r}
+datos <- read.csv("../Data Set Asignada Grupos/dengue.csv")
+head(datos)
+```
+
+```{r}
+names(datos)
+```
+
+## 2. Descripción de las variables
+
+### 2.1 Género
+
+**Concepto:** Variable cualitativa que identifica el género de la persona evaluada.
+
+```{r}
+table(datos$Genero)
+```
+
+### 2.2 Edad
+
+**Concepto:** Variable cuantitativa que representa la edad de la persona evaluada, expresada en años.
+
+```{r}
+summary(datos$Edad)
+```
+
+### 2.3 NS1
+
+**Concepto:** Variable cualitativa que registra el resultado de la prueba NS1, clasificándolo como positivo o negativo.
+
+```{r}
+table(datos$NS1)
+```
+
+### 2.4 IgG
+
+**Concepto:** Variable cualitativa que registra el resultado de la prueba de anticuerpos IgG, clasificándolo como positivo o negativo.
+
+```{r}
+table(datos$IgG)
+```
+
+### 2.5 IgM
+
+**Concepto:** Variable cualitativa que registra el resultado de la prueba de anticuerpos IgM, clasificándolo como positivo o negativo.
+
+```{r}
+table(datos$IgM)
+```
+
+### 2.6 Zona
+
+**Concepto:** Variable cualitativa que identifica la zona o sector registrado para la persona evaluada.
+
+```{r}
+table(datos$Zona)
+```
+
+### 2.7 Tipo de zona
+
+**Concepto:** Variable cualitativa que clasifica la zona como desarrollada o no desarrollada.
+
+```{r}
+table(datos$Tipo_Zona)
+```
+
+### 2.8 Tipo de vivienda
+
+**Concepto:** Variable cualitativa que describe el tipo de vivienda registrada.
+
+```{r}
+table(datos$Tipo_Vivienda)
+```
+
+### 2.9 Distrito
+
+**Concepto:** Variable cualitativa que identifica el distrito registrado en la base de datos.
+
+```{r}
+table(datos$Distrito)
+```
+
+### 2.10 Resultado
+
+**Concepto:** Variable cualitativa que indica el resultado final, clasificándolo como dengue positivo o dengue negativo.
+
+## 3. Desarrollo de la práctica
+
+### 3.1 Medidas de tendencia central y dispersión
+
+En este apartado se calcularán la media, mediana y desviación estándar de la variable **Edad**, con el objetivo de describir su comportamiento dentro de la población estudiada.
+
+```{r}
+media_edad <- mean(datos$Edad)
+mediana_edad <- median(datos$Edad)
+desviacion_edad <- sd(datos$Edad)
+
+media_edad
+mediana_edad
+desviacion_edad
+```
+
+**Interpretación:** La edad promedio de las personas evaluadas es de **35.924 años**, mientras que la mediana es de **37 años**, lo que indica que el 50% de las personas tiene una edad menor o igual a 37 años y el otro 50% una edad mayor o igual a este valor. La desviación estándar es de **16.4684 años**, lo que indica una dispersión considerable de las edades respecto a la media.
+
+### 3.2 Creacion de una data frame y seleccion de una columna
+
+En este apartado se creará un nuevo data frame a partir de la base de datos original, seleccionando la variable Edad para facilitar su análisis.
+
+```{r}
+edad_df <- data.frame(Edad = datos$Edad)
+
+head(edad_df)
+```
+
+**Interpretación:** Se creó correctamente el nuevo data frame `edad_df`, que contiene únicamente la variable Edad. La selección de esta columna permite realizar análisis estadísticos específicos sobre la edad de las personas evaluadas.
+
+### 3.3 Filtrado de valores mayores a un número
+
+En este apartado se filtrarán los valores de edad mayores a 10 años, utilizando la variable Edad de la base de datos de dengue.
+
+```{r}
+mayores_10 <- datos$Edad[datos$Edad > 10]
+
+print(mayores_10)
+```
+
+### 3.4 Generacion de numeros aleatorios y calculo de la varianza
+
+En este apartado se generarán números aleatorios y se calculará su varianza, con el objetivo de aplicar medidas estadísticas de dispersión a un conjunto de datos.
+
+```{r}
+aleatorios <- c(20, min = 10, max = 50)
+
+varianza <- var(aleatorios)
+
+print(varianza)
+```
+
+### 3.5 Gráficos simples
+
+En este apartado se elaborará un gráfico simple a partir de un conjunto de valores, con el objetivo de representar visualmente los datos y facilitar su interpretación.
+
+```{r}
+valores <- c(10, 20, 30, 40, 50)
+
+plot(valores, type = "l", col = "blue", lwd = 2)
+```
+
+### 3.6 Desarrollar formulas estadisticos
+
+En este apartado se desarrollarán cinco fórmulas estadísticas utilizando la variable Edad, con el objetivo de obtener diferentes medidas que permitan describir y analizar su comportamiento dentro de la población estudiada.
+
+### **3.6.1 Media**
+
+La media aritmética es una medida de tendencia central que permite obtener el valor promedio de un conjunto de datos. Se calcula sumando todos los valores y dividiendo el resultado entre el número total de observaciones.
+
+**Fórmula:**
+
+![](images/clipboard-138140820.png){width="259"}
+
+```{r}
+media <- mean(datos$Edad)
+media
+```
+
+**Resultado:** 35.924
+
+**Interpretación:** La edad promedio de las personas evaluadas es de 35.924 años.
+
+### **3.6.2 Mediana**
+
+**Fórmula:** Valor central de los datos ordenados.
+
+```{r}
+mediana <- median(datos$Edad)
+mediana
+```
+
+**Resultado:** 37
+
+**Interpretación:** La mediana indica que el 50% de las personas tiene una edad menor o igual a 37 años y el otro 50% una edad mayor o igual a 37 años.
+
+### **3.6.3 Moda**
+
+**Fórmula:** Valor que se presenta con mayor frecuencia.
+
+```{r}
+tabla_edades <- table(datos$Edad)
+moda <- names(tabla_edades)[which.max(tabla_edades)]
+moda
+```
+
+### **3.6.4 Rango**
+
+**Fórmula:**
+
+![](images/clipboard-948331559.png){width="166"}
+
+```{r}
+rango <- max(datos$Edad) - min(datos$Edad)
+rango
+```
+
+### **3.6.5 Varianza**
+
+**Fórmula:**
+
+![](images/clipboard-2580199112.png){width="190"}
+
+```{r}
+varianza_edad <- var(datos$Edad)
+varianza_edad
+```
+
+La varianza obtenida para la variable Edad es de **271.2094**, lo que indica el grado de dispersión de las edades respecto a su media. Este valor permite conocer qué tan alejados se encuentran los datos de edad del promedio.

@@ -1,0 +1,428 @@
+---
+title: "grupo_09_pc_1_2"
+author: 
+"Muñoz Hernandez Christopher"
+"Caycho Castañeda Alexandrina"
+"Quispe Huaytalla Miha"
+"Huaricallo Gutierrez Angie"
+"Alderete Quintana Kiara"
+format: html
+editor: visual
+---
+
+## 1. Paquetes y dataset
+
+Los **paquetes en R** son conjuntos de funciones y herramientas que amplían las capacidades del programa, mientras que un **dataset** es un conjunto organizado de datos que será utilizado para realizar el análisis; sirven para disponer de las funciones necesarias y de la información que se va a inspeccionar, limpiar y transformar.
+
+```{r}
+install.packages("tidyverse")
+install.packages("janitor")
+```
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(here)
+library(rio)
+```
+
+Para la etapa de revisión y limpieza de datos, voy a usar un dataset sobre casos de dengue. Para importarlo, ejecuto el código correspondiente teniendo en cuenta que el archivo `dengue` debe estar guardado dentro de la carpeta `data`. Así aseguro que R encuentre el documento sin problemas de ruta y pueda cargarlo para empezar a trabajar.
+
+```{r}
+data_dengue = import(here("ESTADISTICA_upsjb", "Data Set Asignada Grupos", "dengue.csv"))
+```
+
+### 1.1 Importación
+
+La **importación de datos** es el proceso mediante el cual se carga un conjunto de datos desde un archivo externo hacia R.
+
+Sirve para **llevar los datos a RStudio** y poder realizar posteriormente su inspección, limpieza, transformación y análisis estadístico.
+
+```{r}
+data_dengue = import(
+  here("ESTADISTICA_upsjb",
+       "Data Set Asignada Grupos",
+       "dengue.csv")
+)
+```
+
+### 1.2 Exportación
+
+La **exportación de datos** es el proceso mediante el cual se guarda un conjunto de datos desde R en un archivo externo.
+
+Sirve para **guardar los datos después de haberlos limpiado o transformado**, permitiendo utilizarlos posteriormente fuera de RStudio.
+
+```{r}
+export(
+  data_dengue,
+  here("ESTADISTICA_upsjb",
+       "Data Set Asignada Grupos",
+       "dengue_exportado.csv")
+)
+```
+
+# 2. Entendiendo el formato *tibble* en R
+
+El **tibble** es una versión moderna del data frame utilizada principalmente dentro del ecosistema `tidyverse`; sirve para organizar y manipular datos de manera más clara y facilitar el trabajo con las funciones de limpieza y transformación.`as_tibble()`
+
+La función **`as_tibble()`** convierte un conjunto de datos al formato tibble; sirve para adaptar el dataset a una estructura compatible con las herramientas del `tidyverse`.
+
+```{r}
+data_dengue_1 = as_tibble(data_dengue)
+class(data_dengue_1)
+```
+
+# 3. Proceso de inspección y limpieza de datos de dengue
+
+La **inspección y limpieza de datos** es el proceso de revisar, detectar y corregir problemas en una base de datos antes de realizar el análisis estadístico; sirve para obtener información organizada, consistente y adecuada para trabajar.
+
+## 3.1. El número de variable y observaciones
+
+La función **`dim()`** permite conocer las dimensiones de un dataset, mientras que **`str()`** muestra una estructura más detallada de sus variables; sirven para conocer cuántas observaciones y variables contiene la base y qué tipo de datos tiene cada variable.R
+
+```{r}
+dim(data_dengue_1)
+```
+
+```{r}
+str(data_dengue_1)
+```
+
+`dim()` → **¿cuántas filas y columnas tengo?**
+
+`str()` → **¿cómo está estructurada mi base?**
+
+El valor de la izquierda indica el total de filas o registros cargados, mientras que el valor de la derecha me muestra la cantidad total de columnas o variables presentes en la tabla.
+
+```{r}
+str(data_dengue_1)
+```
+
+```{r}
+glimpse(data_dengue_1)
+```
+
+## 3.2. Corrigiendo los número de variables
+
+La función `clean_names()` sirve para arreglar y estandarizar de golpe los nombres de todas las columnas, quitando espacios o caracteres especiales, mientras que `rename()` me permite cambiar manualmente el nombre de alguna variable específica que yo elija.
+
+```{r}
+data_dengue_2 = clean_names(data_dengue_1)
+```
+
+Los datos originales teníamos encabezados desordenados y poco prácticos, pero al usar `clean_names()` logramos que todas las variables tengan un formato limpio y uniforme.
+
+Antes:
+
+```{r}
+names(data_dengue_1)
+```
+
+Después:
+
+```{r}
+names(data_dengue_2)
+```
+
+En situaciones donde solo hace falta corregir un par de encabezados específicos, resulta más práctico usar `rename()`. La sintaxis para aplicar este cambio consiste en escribir primero el nombre actualizado y luego el nombre antiguo de la variable que deseo modificar.
+
+```{r}
+data_dengue_3 = rename(
+  data_dengue_2,
+  tipo_de_vivienda = tipo_vivienda
+)
+```
+
+```{r}
+names(data_dengue_3)
+```
+
+## 3.3. Aprender sobre el operador pipe `%>%`
+
+El **operador pipe `%>%`** permite pasar el resultado de una operación directamente a la siguiente función; sirve para encadenar varias funciones de manera ordenada, haciendo que el código de limpieza y transformación sea más fácil de leer y comprender.
+
+```{r}
+data_dengue_3 = data_dengue_1 |> clean_names () |> rename(tipo_de_vivienda = tipo_vivienda) 
+```
+
+```{r}
+names(data_dengue_3)
+```
+
+Con este cambio, los nombres quedan limpios y la variable corregida correctamente. Para evitar que el código en una sola línea se vuelva desordenado e incómodo a la vista al seguir agregando funciones, es buena práctica organizar las instrucciones usando saltos de línea después de cada pipe.
+
+```{r}
+data_dengue_3 = data_dengue_1 %>%
+  clean_names() %>%
+  rename(tipo_de_vivienda = tipo_vivienda)
+```
+
+El resultado final no cambia, pero el código se vuelve mucho más claro de interpretar. Al dar un salto de línea en cada pipe, puedo distinguir sin problema la función que cumple cada paso de la limpieza, una buena práctica que seguiré aplicando en las siguientes etapas del proyecto.
+
+## 3.4. Eliminar columnas o filas vacías
+
+Las funciones **`select()`** y **`filter()`** permiten seleccionar elementos específicos de una base de datos; `select()` trabaja principalmente con **columnas**, mientras que `filter()` trabaja con **filas**, por lo que sirven para eliminar o conservar la información que necesitamos durante la limpieza.
+
+```{r}
+View(data_dengue_3)
+```
+
+```{r}
+data_dengue_3 = mutate_if(
+  data_dengue_3,
+  is.character,
+  list(~na_if(., ""))
+)
+```
+
+- `mutate_if()` → aplica una modificación a determinadas columnas.
+
+- `is.character` → indica que trabajaremos con columnas de texto.
+
+- `na_if(., "")` → convierte los textos vacíos `""` en `NA`.
+
+Ahora utilizamos:
+
+```{r}
+data_dengue_3 = remove_empty(data_dengue_3)
+```
+
+```{r}
+data_dengue_3 = mutate_if(
+  data_dengue_3,
+  is.character,
+  list(~na_if(., ""))
+)
+```
+
+Ahora todos los valores vacíos aparecen como NA.
+
+```{r}
+head(data_dengue_3)
+```
+
+Se aplíca la función `remove_empty()` para remover columnas y filas vacias.
+
+```{r}
+data_dengue_4 = data_dengue_3 |>
+  remove_empty(which = c("rows", "cols"))
+
+View(data_dengue_4)
+```
+
+Dentro de `remove_empty()`, el parámetro `which` me permite definir con precisión si quiero remover solo filas (`"rows"`), solo columnas (`"cols"`) o ambas opciones a la vez. Una vez aplicada la función, utilizo `View()` para inspeccionar visualmente la tabla en un nuevo panel y confirmar que las columnas vacías se hayan eliminado correctamente.
+
+```{r}
+View(data_dengue_4)
+```
+
+**En este caso solo es un ejemplo si se tendria columnas o filas vacias pero con el dataset que estoy trabajamdo no hay filas ni columnas vacias asi que no se aplica.**
+
+## 3.5. Corregir errores de tipeo o valores inválidos
+
+La corrección de errores de tipo o valores inválidos consiste en identificar y corregir datos que no tienen el formato esperado o que presentan categorías incorrectas, inconsistentes o no válidas. Se utiliza para asegurar que las variables del dataset tengan valores correctos y puedan ser analizadas adecuadamente.
+
+```{r}
+table(data_dengue_4$sexo, useNA = "ifany")
+```
+
+Primero se revisan las categorías de la variable `genero` mediante la función `table()`. Se utiliza `useNA = "ifany"` para comprobar también la existencia de valores faltantes. En este caso, se encontraron 524 registros correspondientes a Femenino y 476 correspondientes a Masculino, sin valores faltantes ni categorías inválidas.
+
+```{r}
+data_dengue_3 = data_dengue_3 |>
+  mutate(genero_orig = genero)
+```
+
+Antes de realizar cualquier modificación, se crea una copia de la variable original llamada `genero_orig`. Esto permite conservar los valores originales y tener una referencia en caso de necesitar comparar los datos antes y después de la transformación.
+
+```{r}
+data_dengue_4 = data_dengue_3 |>
+  mutate(
+    sexo = case_when(
+      genero_orig == "Femenino" ~ "Femenino",
+      genero_orig == "Masculino" ~ "Masculino",
+      TRUE ~ genero_orig
+    )
+  )
+```
+
+> **La función `case_when()` permite establecer reglas para transformar los valores de una variable. En este caso, los valores “Femenino” y “Masculino” se mantienen de forma estandarizada. La condición `TRUE ~ genero_orig` permite conservar cualquier otro valor que no coincida con las condiciones anteriores. La función `mutate()` se utiliza para crear la nueva variable `sexo` a partir de `genero_orig`.**
+
+```{r}
+table(data_dengue_4$sexo, useNA = "ifany")
+```
+
+Finalmente, se vuelve a revisar la variable `sexo` mediante `table()` para comprobar que las categorías se hayan mantenido correctamente y que no existan valores faltantes.
+
+```{r}
+data_dengue_3 = data_dengue_3 |> 
+  mutate(genero_orig = genero)
+```
+
+```{r}
+data_dengue_4 = data_dengue_3 |>
+  mutate(
+    sexo =
+      case_when(
+        genero_orig == "Femenino" ~ "Femenino",
+        genero_orig == "Masculino" ~ "Masculino",
+        TRUE ~ genero_orig
+      )
+  )
+```
+
+El uso de `table()` en ambas variables permite verificar claramente la diferencia entre la columna de origen y la procesada. De este modo, aseguro que las frecuencias de cada categoría se hayan agrupado correctamente y que los datos queden listos para el análisis.
+
+```{r}
+table(data_dengue_4$genero_orig, useNA = "ifany")
+```
+
+```{r}
+table(data_dengue_4$genero, useNA = "ifany")
+```
+
+## 3.6. Transformar una variable a `Factor`
+
+Al cargar datos en R, las variables categóricas suelen interpretarse como texto (`character`), por lo que conviene transformarlas a `factor` para facilitar su análisis estadístico y gráfico. Al realizar esta conversión con la función `factor()`, el argumento `levels` define los valores permitidos o el orden de las categorías, mientras que `labels` asigna los nombres descriptivos que se mostrarán para cada una.
+
+```{r}
+table(data_dengue_3$genero)
+```
+
+```{r}
+data_dengue_3 = data_dengue_3 |>  
+  mutate(genero = factor(genero,
+                       levels = c("Femenino", "Masculino"),
+                       labels = c("Femenino", "Masculino")))
+```
+
+```{r}
+class(data_dengue_3$genero)
+```
+
+```{r}
+levels(data_dengue_3$genero)
+```
+
+## 3.7. Colapsando una variable categórica en menos niveles
+
+En muchos proyectos es necesario plantear nuevas formas de clasificar la información, como fusionar varias categorías en solo dos o tres grupos principales. Como la variable tipo de vivienda en nuestros datos viene estructurada en 3 niveles, es posible redefinir esos rangos para adaptar la información a un análisis más específico.
+
+```{r}
+data_dengue_3 |> count(tipo_de_vivienda)
+```
+
+Para simplificar esta variable a solo dos grupos, vuelvo a combinar `mutate()` y `case_when()`, introduciendo el operador `%in%`. De esta forma, le indico a R que si una observación contiene tipo de vivienda Edificio o otros los agrupe en Edificios, Otro y Tinshed se quede como una sola.
+
+```{r}
+data_dengue_3 = data_dengue_3 |>
+  mutate(
+    tipo_de_vivienda_2 = case_when(
+      tipo_de_vivienda %in% c("Edificio") ~ "Edificio",
+      tipo_de_vivienda %in% c("Otro", "Tinshed") ~ "Otros_y_Tinshed",
+      TRUE ~ tipo_de_vivienda
+    )
+  )
+```
+
+Tras ejecutar esta recodificación, nuestro dataset cuenta ahora con una nueva variable categórica que agrupa la información en solo dos niveles.
+
+```{r}
+data_dengue_3 |> count(tipo_de_vivienda_2)
+```
+
+## 3.8. Transformando valores a valores perdidos usando la función `na_if()` o `case_when()`
+
+Los errores de digitación también ocurren en variables numéricas. Mientras que en bases de datos pequeñas basta con usar `table()` para revisar la frecuencia de cada número a simple vista, en conjuntos de datos grandes es mejor recurrir a resúmenes estadísticos para detectar valores atípicos o imposibles. En el caso de la variable `edad`, la función `summary()` resulta muy útil al mostrarnos medidas clave como el mínimo y el máximo, lo que permite identificar de inmediato si existen datos fuera de rango.
+
+```{r}
+summary(data_dengue_3$edad)
+```
+
+```{r}
+table(data_dengue_3$edad)
+```
+
+Al examinar la variable `edad`, confirmo que todos mis datos son coherentes y no presentan valores negativos. En caso de haber encontrado un dato imposible (como un `-5`), la estrategia para solucionarlo habría sido combinar las funciones `mutate()` y `na_if()`, condicionando la instrucción para que cualquier registro igual a `-5` fuera reemplazado de inmediato por el valor faltante estándar (`NA`).
+
+```{r}
+data_dengue_4 = data_dengue_3 |> 
+  mutate(edad = na_if(edad, -5))
+```
+
+```{r}
+summary(data_dengue_4$edad)
+```
+
+El cambio se refleja claramente en los estadísticos: el `-5` ya no distorsiona el rango y el recuento de `NA` aumentó adecuadamente. Otra forma de lograr esto es mediante `case_when()`, la cual nos da mayor flexibilidad condicional para reemplazar automáticamente los valores fuera de lógica en variables como la edad por el formato `NA`.
+
+```{r}
+summary(data_dengue_4$edad)
+```
+
+En mi conjunto de datos los valores de edad son correctos, aunque en mi dataset la variable de edad no presenta estos valores anormales, si llegaran a existir, la mejor solución sería usar `mutate()` junto con `case_when()`para establecer condiciones y reemplazarlos automáticamente por `NA`.
+
+```{r}
+data_dengue_5 = data_dengue_4 |>
+  mutate(edad = case_when(edad %in% c(-1, 999) ~ NA, 
+                            TRUE ~ edad))
+```
+
+```{r}
+summary(data_dengue_5$edad)
+```
+
+En mi dataset, tras realizar la inspección correspondiente, confirmé que todos los registros de edad eran correctos, por lo que no fue necesario aplicar ninguna corrección. Sin embargo, documentar este procedimiento permite tener clara la metodología a seguir mediante `case_when()` o `na_if()` en caso de trabajar a futuro con bases de datos que presenten valores atípicos o errores de digitación.
+
+## 3.9. Transformando una variable numérica
+
+ara utilizar adecuadamente modelos estadísticos que requieren supuestos de normalidad o continuidad, resulta clave transformar las variables a la escala correcta. Como la variable `edad` presenta una distribución sesgada a la izquierda con casi todas sus observaciones agrupadas de 0 a 20, aplicar una transformación matemática permite normalizar su comportamiento y hacerla apta para la modelación.
+
+```{r}
+summary(data_dengue_3$edad)
+```
+
+```{r}
+hist(data_dengue_3$edad)
+```
+
+La función `hist()` sirve para **crear e inspeccionar histogramas** en R.
+
+Para transformar la variable de enteros a una escala continua y suavizar su sesgo, combinamos `mutate()` con la función `log()`. Cabe destacar que R calcula por defecto el logaritmo natural, pero si se prefiere trabajar en base 10, basta con especificar el argumento `base = 10` dentro de la función.
+
+```{r}
+data_dengue_4 = data_dengue_3 |>  
+  mutate(log_edad = (log(edad)))
+```
+
+Tras la transformación, la variable ahora es continua y su distribución se aproxima más a una normal, facilitando su uso en análisis posteriores.
+
+```{r}
+head(data_dengue_4$log_edad, 15)
+```
+
+```{r}
+data_dengue_4 |>  
+  ggplot(aes(x = log_edad)) +
+  geom_histogram(bins = 10) +
+  labs(y = "Frecuencia", x = "log(edad + 1)")
+```
+
+## 3.10. Transformando una variable numérica a binario
+
+Para fines analíticos, muchas veces conviene convertir una variable numérica en una categórica binaria. En R, esto se logra combinando `mutate()` con `case_when()`, utilizando operadores lógicos de comparación (como `<` o `>=`) para definir el umbral que separará las observaciones en dos grupos.
+
+```{r}
+data_dengue_5 = data_dengue_4 |>
+  mutate(
+    edad_binaria = case_when(
+      edad < 10 ~ 0,
+      edad >= 10 ~ 1,
+      TRUE ~ NA_real_
+    )
+  )
+```
+
+```{r}
+table(data_dengue_5$edad_binaria, useNA = "ifany")
+```
