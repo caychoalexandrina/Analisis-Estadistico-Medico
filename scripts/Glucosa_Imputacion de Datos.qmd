@@ -1,0 +1,382 @@
+---
+title: "Imputación de datos usando el paquete MICE"
+author:
+  - "Muñoz Hernandez Christopher"
+  - "Miha Valentina Quispe"
+  - "Caycho castañeda Alexandrina"
+  - "Huaricallo Gutiérrez Angie Camila"
+  - "Alderete Quintana Kiara Marielli"
+format: html
+---
+
+**CARGAMOS LOS PAQUETES**
+
+```{r}
+install.packages("mice")
+install.packages("ggmice")
+```
+
+**CARGAMOS LAS LIBRERÍAS**
+
+```{r}
+library(mice)
+library(tidyverse)
+library(here)
+library(rio)
+library(ggmice)
+library(gtsummary)
+```
+
+## 1. Datos perdidos en investigación en salud
+
+Es común encontrar datos faltantes en un conjunto de datos. Por ejemplo, al recolectar información a partir de historias clínicas de pacientes en un hospital, algunas variables pueden no estar disponibles porque no fueron medidas, anotadas o solicitadas por el personal de salud. En otro escenario, en estudios que utilizan encuestas, es posible que las personas encuestadas no respondan ciertas preguntas o que las respuestas sean ininteligibles.
+
+Cuando se aplican métodos de regresión en investigaciones en ciencias de la salud, la práctica habitual consiste en eliminar las observaciones que contienen datos faltantes. Esta técnica se conoce como análisis de casos completos, y muchos paquetes estadísticos la implementan por defecto.
+
+## 2. Imputación de datos
+
+Siempre es preferible utilizar todas las observaciones en un análisis de regresión, ya que esto permite obtener estimaciones más precisas y cercanas a la realidad. En esta sesión, aplicaremos una técnica llamada imputación, que consiste en reemplazar los datos perdidos con una estimación de su valor verdadero.
+
+Esta no es una técnica reciente. Enfoques anteriores de imputación —como, por ejemplo, reemplazar los valores perdidos con el promedio de la variable— han sido ampliamente utilizados, pero presentan limitaciones. Estas limitaciones han sido superadas por una técnica más moderna y actualmente muy popular: la imputación múltiple de datos.
+
+## 3. El dataset para este ejercicio
+
+Para ilustrar el proceso de imputación múltiple de datos, utilizaremos el conjunto de datos `data_sm`. Este dataset incluye información de 194 pacientes adultos. Las variables registradas comprenden el estado del síndrome metabólico (sí o no), la edad (en años), el sexo (femenino o masculino), la circunferencia de cintura (en centímetros), el índice de masa corporal, el ácido úrico y el nivel de glucosa (mg/dL), entre otras. Algunos participantes presentan valores faltantes en al menos una de estas variables.
+
+**Cargando los datos**
+
+```{r}
+data_sm <- import(here("data", "s14_glucosa_circun.csv"))
+```
+
+**Un vistazo a los datos**
+
+```{r}
+head(data_sm)
+```
+
+## 4. Realizando la imputación de datos
+
+### 4.1 ¿Donde estan los valores perdidos?
+
+Es importante saber en qué variables se encuentran los datos antes de iniciar la inputación. Una forma rápida es usando la función `colSums()` es `is.na()`.
+
+```{r}
+colSums(is.na(data_sm))
+```
+
+***Interpretación***
+
+El valor numérico en los datos indica la cantidad cuantitativa de datos faltantes (NA) registrados en cada variable de `data_sm.`
+
+Segun ello se puede interpretar lo siguiente:
+
+- *Variables con 0 datos faltantes*:
+
+**Id**: 0 faltantes
+
+**Edad**: 0 faltantes
+
+**Sexo**: 0 faltantes
+
+**Circun_cintura**: 0 faltantes
+
+**Acido_urico**: 0 faltantes
+
+**HDL**: 0 faltantes
+
+**Trigliceridos**: 0 faltantes
+
+- *Variables con datos faltantes:*
+
+  **Glucosa:** 22 valores faltantes
+
+  **IMC**: 13 valores faltantes
+
+  **Sindrome_metabolico**: 8 valores faltantes
+
+Al revisar los valores perdidos en `data_sm`, se observa que las variables con datos faltantes son **glucosa** (22 casos), **imc** (13 casos) y **sindrom_metabolico** (8 casos), mientras que las demás variables (`id`, `edad`, `sexo`, `circun_cintura`, `acido_urico`, `hdl` y `trigliceridos`) no presentan valores perdidos (0).
+
+Incluso mejor, podemos visualizar los datos perdidos en un mapa de calor usando la función `plot_pattern()` de **ggmice**.
+
+```{r}
+data_sm |>
+  select(
+      edad,
+      sexo,
+      circun_cintura,
+      imc,
+      acido_urico,
+      glucosa,
+      hdl,
+      trigliceridos,
+      sindrom_metabolico
+    ) |>
+  ggmice::plot_pattern(
+    square = TRUE,
+    rotate = TRUE
+  )
+```
+
+El número total de valores perdidos en el dataset data_sm es de 43. Las variables `sindrom_metabolico`, `imc` y `glucosa` tienen 8, 13 y 22 valores perdidos, respectivamente. Hay 6 pacientes quienes tienen valores perdidos en dos variables.
+
+***Interpretación***
+
+En el mapa de calor se observa cómo se distribuyen y combinan los datos faltantes (cuadros rosados) frente a base de datos.
+
+- **Colores**: Los cuadros celestes son datos presentes (observed) y los rosados son datos perdidos (missing).
+
+- **Fila:** Cada fila horizontal representa un grupo de pacientes con la misma combinación de datos faltantes.
+
+- **Números de la izquierda (*Pattern frequency*):** Indican cuántos pacientes tienen ese patrón exacto. Por ejemplo, en la primera fila todos los cuadros son celestes y dice **157**, lo que significa que 157 pacientes tienen sus datos completos. En la segunda fila solo falta `glucosa` (un cuadro rosado) y ocurre en **17** pacientes.
+
+- **Números de la derecha (*Number of missing entries per pattern*):** Indican cuántas variables le faltan a cada fila (0, 1, 1, 1, 2, 2, 2).
+
+- **Números de abajo (*Number of missing entries per column*):** Es el total de datos perdidos por cada variable (0 en la mayoría, 8 en `sindrom_metabolico`, 13 en `imc` y 22 en `glucosa`).
+
+### 4.2 Comparación de participants completos (cuadros celestes) en una base de datos. es con y sin valores perdidos
+
+Una buena práctica antes de iniciar la imputación de datos es también evaluar cómo difieren los valores de las otras variables entre el grupo de participantes con valores perdidos y el grupo sin valores perdidos. Esto es importante debido a que puede darnos pistas de si en realidad es necesaria la imputación o, dicho de otra forma, si es seguro usar el análisis de casos completos. ¿Cómo? si la distribución de las otras variables no difiere entre el grupo con valores perdidos y el grupo sin valores perdidos, entonces no es necesario la imputación de datos. Evaluemos esto en nuestro dataset para la variable `glucosa` e `imc`
+
+```{r}
+tabla_glucosa = data_sm |> 
+  dplyr::select(
+      edad,
+      sexo,
+      circun_cintura,
+      imc,
+      acido_urico,
+      glucosa,
+      hdl,
+      trigliceridos,
+      sindrom_metabolico
+    ) |>
+  mutate(missing = factor(
+    is.na(glucosa),
+    levels = c(FALSE, TRUE),
+    labels = c("Sin valores perdidos", "Con valores perdidos")
+  )) |> 
+  tbl_summary(
+    by = missing,
+    statistic = list(
+      all_continuous()  ~ "{mean} ({sd})",
+      all_categorical() ~ "{n}    ({p}%)")
+    ) |> 
+  modify_header(label = "**Variable**",
+                all_stat_cols() ~ "**{level}**<br>N = {n} ({style_percent(p, digits=1)}%)") |> 
+  modify_caption("Características de los participantes segun valor perdido") |> 
+  bold_labels()
+
+tabla_imc = data_sm |> 
+  dplyr::select(
+      edad,
+      sexo,
+      circun_cintura,
+      imc,
+      acido_urico,
+      glucosa,
+      hdl,
+      trigliceridos,
+      sindrom_metabolico
+    ) |>
+  mutate(missing = factor(
+    is.na(imc),
+    levels = c(FALSE, TRUE),
+    labels = c("Sin valores perdidos", "Con valores perdidos")
+  )) |> 
+  tbl_summary(
+    by = missing,
+    statistic = list(
+      all_continuous()  ~ "{mean} ({sd})",
+      all_categorical() ~ "{n}    ({p}%)")
+    ) |> 
+  modify_header(label = "**Variable**",
+                all_stat_cols() ~ "**{level}**<br>N = {n} ({style_percent(p, digits=1)}%)") |> 
+  modify_caption("Características de los participantes segun valor perdido") |> 
+  bold_labels()
+
+tabla <- tbl_merge(
+  tbls = list(tabla_glucosa, tabla_imc),
+  tab_spanner = c("**Glucosa**", "**IMC**")
+)
+```
+
+```{r}
+tabla
+```
+
+Nota que el promedio y desviación estandard, para algunas variables, varían en la comparación del grupo con variables perdidas y completas.
+
+***Interpretación***
+
+**Para glucosa:**
+
+Al comparar a quienes tienen dato de glucosa frente a quienes tienen valor perdido en esta variable, se busca ver si el resto de características se comporta igual en ambos lados o si los que pierden glucosa tienen un perfil distinto; si las demás variables se mantienen en un rango parecido entre ambos grupos, no habría un sesgo evidente que obligue de entrada a desconfiar de los casos completos, pero si se notara que difieren de forma marcada, quedarse solo con completos podría distorsionar los resultados y respaldaría imputar.
+
+**Para IMC:**
+
+En el caso del IMC, contrastar los participantes con y sin valor perdido sirve para comprobar si faltar este dato va acompañado de diferencias en el resto de variables o si ambos grupos se asemejan; si no se aprecian cambios relevantes en las demás variables entre quienes tienen y no tienen IMC, el análisis de casos completos resulta más defendible, mientras que si aparecen diferencias claras entre grupos, conviene tomar con cautela los casos completos y considerar la imputación.
+
+### 4.3 ¿Qué variables debo incluir en el proceso de imputación?
+
+Debemos incluir todas las variables que se utilizarán en los análisis posteriores, incluso aquellas que no presentan valores perdidos. La razón es que el modelo de imputación debe ser *tan complejo como el análisis que se realizará posteriormente*. De lo contrario, se perderá información relevante de las demás variables. Además, aunque algunas variables no tengan valores faltantes, su inclusión en el modelo de imputación es útil porque aportan información que mejora la estimación de los valores imputados. Recuerda además que las variables categóricas deben ser de tipo factor. El código de abajo selecciona las variables y transforma la variable `sindrom_metabolico` a factor.
+
+```{r}
+input_data =
+  data_sm |>
+    dplyr::select(
+      edad,
+      sexo,
+      circun_cintura,
+      imc,
+      acido_urico,
+      glucosa,
+      hdl,
+      trigliceridos,
+      sindrom_metabolico
+    ) |> 
+  mutate(sindrom_metabolico = as.factor(sindrom_metabolico))
+```
+
+### 4.4 La función `mice()` para imputar datos
+
+Para imputar datos utilizaremos la función `mice()` del paquete del mismo nombre. Entre sus argumentos, debemos especificar:
+
+- el número de imputaciones con `m`,
+- una semilla (`seed`) para que los resultados sean reproducibles, y
+- el método de imputación con `method`.
+
+Con respecto a este último argumento, emplearemos el método `"pmm"` para variables continuas y `"logreg"` para variables binarias. Para las variables que **no presentan valores perdidos**, simplemente se colocan comillas vacías (`""`).
+
+Cabe recalcar que el conjunto de datos contiene 9 variables, de las cuales 3 presentan valores perdidos, y las variables se encuentran en el siguiente orden.
+
+```{r}
+names(input_data)
+```
+
+El método de imputación la indicaremos con el argumento `method` en el mismo orden que aparecen las variables en el dataset.
+
+```{r}
+data_imputada =
+  mice(
+    input_data,
+    m = 20,
+    method = c(
+      "",
+      "",
+      "",
+      "pmm",
+      "",
+      "pmm",
+      "",
+      "",
+      "logreg"),
+    maxit = 20,
+    seed = 3,
+    print = F
+    )
+```
+
+```{r}
+data_imputada
+```
+
+El resultado de la imputación se ha guardado en el objeto data_imputada y muestra que es un objeto de clase mids (multiply imputed dataset), el número de imputaciones (20), el método de imputación para todas las variables, y en una matriz, cuales variables han sido usadas para predecir otras.
+
+## 5 Analizando los datos imputados
+
+Antes de realizar análisis adicionales al dataset imputado, es necesario explorar los datos imputados. Idealmente, los valores imputados deben ser plausibles en comparación con los valores observados. Podemos observar esto en un gráfico de cajas y bigotes de la distribución de los datos imputados (20) versus los datos sin imputar.
+
+Para la variable Glucosa
+
+```{r}
+ggmice(data_imputada, aes(x = .imp, y = glucosa)) +
+  geom_jitter(height = 0, width = 0.25) +
+  geom_boxplot(width = 0.5, size = 1, alpha = 0.55, outlier.shape = NA) +
+  labs(x = "Imputation number")
+```
+
+***Interpretación***:
+
+El gráfico de `ggmice` compara la distribución de la glucosa en los datos originales con las 20 bases de datos imputadas. Se observa que La gran mayoría de los datos, tanto envalores observados como en los valores imputados. Se concentran por debajo de 125 mg/dL, con una tendencia cercana a los 100 mg/dL y una dispersión relativamente similar entre las distintas imputaciones, aunque también se aprecia algunos puntos más altos de forma aislada. Esto indica que la mayoría de la participante mantienen niveles de glucosa dentro de los rangos habituales, en la mayor parte del grupo. Y que los valores imputados siguen en el mismo patrón general que los datos observados. Según en dataset una glucosa con 125 mg/dL suele asociarse con valores por debajo del umbral de diabetes mellitus en ayunas donde la interpretación clínica exacta depende de si la medición en ayunas o postpandrial.
+
+Para las variables IMC
+
+```{r}
+ggmice(data_imputada, aes(x = .imp, y = imc)) +
+  geom_jitter(height = 0, width = 0.25) +
+  geom_boxplot(width = 0.5, size = 1, alpha = 0.55, outlier.shape = NA) +
+  labs(x = "Imputation number")
+```
+
+Con esta función, los datos observados se encuentran al inicio (azul), y los demás boxplots corresponden a los datos imputados (20). Para ambos casos, los datos imputados estan dentro del rango de los valores observados, son plausibles.
+
+Para datos categóricos, podemos crear una tabla de dos entradas comparando la distribución de la variable con datos completos e incompletos. Esto requiere primero crear la versión "long" de la data imputada.
+
+***Interpretación***:
+
+En el gráfico de diagnóstico para IMC (comparando los datos observados en el grupo `0` con las 20 bases imputadas del `1` al `20`), se observa que la mayor parte de los registros se concentran aproximadamente entre 20 y 40, con una mediana o tendencia central alrededor de 30 y una dispersión bastante estable a lo largo de todas las imputaciones, además de algunos puntos aislados por encima de 40–50 e incluso cerca de 70. Esto indica que la mayoría de los participantes presenta valores de IMC concentrados en ese rango principal con una fracción minoritaria que alcanza cifras elevadas de IMC y que los valores imputados mantienen una distribución coherente y similar a la de los datos observados sin alterar el patrón general de la variable.
+
+```{r}
+data_imputada_l <- complete(data_imputada, "long", include = TRUE)
+```
+
+Ahora la tabla.
+
+```{r}
+data_imputada_l <- data_imputada_l %>% 
+  mutate(imputed = .imp > 0,
+         imputed = factor(imputed,
+                          levels = c(F,T),
+                          labels = c("Observado", "Imputado")))
+
+prop.table(table(data_imputada_l$sindrom_metabolico,
+                 data_imputada_l$imputed),
+           margin = 2)
+```
+
+Idealmente los dos primero número luego del decimal, debe ser similares entre datos observados e imputados.
+
+***Interpretación:***
+
+En la tabla de proporciones para la variable síndrome metabólico (`sindrom_metabolico`), se comparan los datos observados frente a los imputados en la primera imputación (`data_imputada_1`). Se observa que la proporción de participantes sin síndrome metabólico (`no`) es de aproximadamente 67.74 % (`0.6774194`) en los datos observados y 67.32 % (`0.6731959`) en los imputados, mientras que quienes presentan síndrome metabólico (`si`) representan cerca del 32.26 % (`0.3225806`) en los observados y 32.68 % (`0.3268041`) en los imputados. Esto muestra que en la mayoría de los casos no está presente el síndrome metabólico (alrededor de dos tercios), y que las proporciones entre los datos observados y los imputados son muy similares coincidiendo incluso en el primer decimal (`0.67` vs. `0.67` y `0.32` vs. `0.32`), lo que indica que la imputación conservó adecuadamente la distribución de esta variable.
+
+### 5.1 Procedimientos adicionales luego de la imputación
+
+El procedimiento estándar para realizar un análisis de regresión después de la imputación consiste en utilizar la función `with()` para ajustar el modelo de regresión al objeto `mids` (por ejemplo, `data_imputada`). Posteriormente, se emplea la función `pool()` para obtener los resultados combinados, como se suele presentar en la sección de resultados.
+
+No obstante, si se hace uso del paquete **gtsummary**, este y sus funciones manejan internamente el agrupamiento de las imputaciones, por lo que solo es necesario utilizar la función `with()`. A continuación, se muestra un ejemplo de regresión logística multivariada con los datos imputados, tal como lo realizaste anteriormente.
+
+Recuerda que es posible realizar cualquier tipo de análisis de regresión o (con procedimientos adicionales) pruebas inferenciales a partir de los datos imputados.
+
+```{r}
+
+tabla_multi <-
+  data_imputada |> 
+  with(glm(sindrom_metabolico ~ edad + sexo + circun_cintura + 
+             imc + acido_urico + glucosa + hdl + trigliceridos,
+           family = binomial(link = "logit"))) |> 
+  tbl_regression(exponentiate = TRUE,
+                 label = list(
+                   sexo ~ "Sexo",
+                   circun_cintura ~ "Circunferencia de cintura (cm)",
+                   imc ~ "Índice de Masa Corporal",
+                   acido_urico ~ "Ácido Úrico",
+                   glucosa ~ "Glucosa (mg/dL)",
+                   hdl ~ "HDL (mg/dL)",
+                   trigliceridos ~ "Triglicéridos (mg/dL)")) |>
+  bold_p(t = 0.05) |>
+  modify_header(estimate = "**OR ajustado**", p.value = "**p valor** ")
+```
+
+```{r}
+tabla_multi
+```
+
+***Interpretación***:
+
+En el modelo ajustado (tras la imputación múltiple), edad (OR ajustado = 1.03; IC 95%: 1.01–1.06; p = 0.018) y circunferencia de cintura (OR ajustado = 1.10; IC 95%: 1.01–1.20; p = 0.023) se asocian de forma estadísticamente significativa con un ligero aumento en las probabilidades del desenlace, mientras que el sexo masculino (frente a femenino, referencia) muestra una asociación inversa significativa (OR ajustado = 0.20; IC 95%: 0.06–0.68; p = 0.010). En cambio, el IMC (OR ajustado = 0.97; p = 0.8) y el ácido úrico (OR ajustado = 1.12; p = 0.6) no alcanzan significación estadística en este modelo.
+
+**CONCLUSIÓN DE LA PRÁCTICA DE HOY**
+
+La imputación múltiple con `mice` (m = 20) permitió completar los datos faltantes conservando la distribución de variables como glucosa, IMC y síndrome metabólico sin introducir distorsiones evidentes, lo que respalda la consistencia del modelo multivariado posterior al identificar a la edad, la circunferencia de cintura y el sexo como variables asociadas de manera estadísticamente significativa en el análisis ajustado
