@@ -1,0 +1,42 @@
+# ==========================================
+# PROYECTO DENGUE
+# 01 - LIMPIEZA Y PREPARACION DE DATOS
+# ==========================================
+
+# Cargar base de datos
+dengue <- read.csv("datos/dengue.csv")
+
+# Visualizar primeras filas
+head(dengue)
+
+# Revisar estructura
+str(dengue)
+
+# Revisar dimensiones
+dim(dengue)
+
+# Revisar nombres de variables
+names(dengue)
+
+# Revisar valores faltantes
+colSums(is.na(dengue))
+
+# Revisar registros duplicados
+sum(duplicated(dengue))
+
+# Eliminar duplicados
+dengue <- dengue[!duplicated(dengue), ]
+
+# Revisar datos después de la limpieza
+summary(dengue)
+
+# Guardar base limpia
+write.csv(
+  dengue,
+  "datos/dengue_limpio.csv",
+  row.names = FALSE
+)
+
+# ==========================================
+# FIN DEL SCRIPT
+# ==========================================
